@@ -17,30 +17,25 @@ services:
     networks:
       - app-network
 
-  # app:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #   container_name: gms_backend
-  #   restart: always
-  #   environment:
-  #     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-  #     PORT: 5000
-  #     NODE_ENV: development
-  #     JWT_SECRET: ${JWT_SECRET:-your-secret-key-should-be-very-long-and-random}
-  #     APP_URL: ${APP_URL:-http://localhost:3000}
-  #     CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
-  #     EMAIL_HOST: ${EMAIL_HOST:-smtp.example.com}
-  #     EMAIL_PORT: ${EMAIL_PORT:-587}
-  #     EMAIL_USER: ${EMAIL_USER:-user@example.com}
-  #     EMAIL_PASS: ${EMAIL_PASS:-your-email-password}
-  #     EMAIL_FROM: ${EMAIL_FROM:-noreply@example.com}
-  #   ports:
-  #     - "5000:5000"
-  #   depends_on:
-  #     - postgres
-  #   networks:
-  #     - app-network
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gms_backend
+    restart: always
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}"
+      PORT: 5000
+      NODE_ENV: development
+      JWT_SECRET: ${JWT_SECRET}
+      APP_URL: ${APP_URL}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+    networks:
+      - app-network
 
 networks:
   app-network:
