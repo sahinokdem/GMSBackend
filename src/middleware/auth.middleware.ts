@@ -31,7 +31,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction):
   }
   
   try {
-    const decoded = jwt.verify(token, jwtConfig.secret) as TokenPayload;
+    const decoded = jwt.verify(token, jwtConfig.secret) as unknown as TokenPayload;
     req.userId = decoded.sub;
     next();
   } catch (error) {
