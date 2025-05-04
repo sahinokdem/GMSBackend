@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:18-alpine
 
 WORKDIR /app
 
@@ -6,12 +6,12 @@ COPY package*.json ./
 
 RUN npm install
 
-COPY .. .
+RUN npm install -g prisma
 
-RUN npm run build
+COPY . .
 
 RUN npx prisma generate
 
 EXPOSE 5000
 
-CMD ["node", "dist/index.js"]
+CMD ["npm","run","dev"]
