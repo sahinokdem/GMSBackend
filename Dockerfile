@@ -12,6 +12,8 @@ COPY . .
 
 RUN npx prisma generate
 
+RUN npx prisma migrate dev --name init
+
 EXPOSE 5000
 
 CMD ["npm","run","dev"]
