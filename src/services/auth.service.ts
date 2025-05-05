@@ -2,7 +2,6 @@ import jwt from 'jsonwebtoken';
 import { jwtConfig } from '../config/jwt';
 import { AuthResponseDto, LoginDto, RegisterDto, TokenDto, UserDto } from '../dtos/auth.dto';
 import * as userService from './user.service';
-import * as emailService from './email.service';
 import { toUserDto } from '../mappers/auth.mapper';
 import { User } from '@prisma/client';
 
@@ -26,19 +25,7 @@ export const register = async (userData: RegisterDto): Promise<UserDto> => {
 
   // Create user
   const user = await userService.createUser(userData);
-  
-  //await emailService.sendVerificationEmail(user.email, user.verificationToken as string);
-  
-  return toUserDto(user);
-};
 
-export const verifyEmail = async (token: string): Promise<UserDto | null> => {
-  const user = await userService.verifyUser(token);
-  
-  if (!user) {
-    return null;
-  }
-  
   return toUserDto(user);
 };
 
@@ -50,11 +37,6 @@ export const login = async (loginData: LoginDto): Promise<AuthResponseDto> => {
   if (!user) {
     throw new Error('Invalid credentials');
   }
-  
-  // Check if user is verified
-  //if (!user.isVerified) {
-  //  throw new Error('Please verify your email before logging in');
-  //}
   
   // Validate password
   const isPasswordValid = await userService.validatePassword(user, password);

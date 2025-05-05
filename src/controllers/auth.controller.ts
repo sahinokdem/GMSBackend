@@ -15,30 +15,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     const user = await authService.register(userData);
     
     res.status( 201).json({
-      message: 'User registered successfully. Please check your email to verify your account.',
-      user,
-    });
-  } catch (error) {
-    if (error instanceof Error) {
-      res.status(400).json({ message: error.message });
-    } else {
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  }
-};
-
-export const verifyEmail = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { token } = req.params;
-    const user = await authService.verifyEmail(token);
-    
-    if (!user) {
-      res.status(400).json({ message: 'Invalid verification token' });
-      return;
-    }
-    
-    res.status(200).json({
-      message: 'Email verified successfully',
+      message: 'User registered successfully.',
       user,
     });
   } catch (error) {

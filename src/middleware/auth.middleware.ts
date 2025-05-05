@@ -15,6 +15,7 @@ declare global {
   }
 }
 
+// Will be used for all internal routes (JWT Auth)
 export const authMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
   

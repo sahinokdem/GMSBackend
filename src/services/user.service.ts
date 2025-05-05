@@ -1,8 +1,6 @@
-// src/services/user.service.ts
 import { PrismaClient, User } from '@prisma/client';
 import { RegisterDto } from '../dtos/auth.dto';
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
 
 const prisma = new PrismaClient();
 
@@ -28,24 +26,6 @@ export const createUser = async (userData: RegisterDto): Promise<User> => {
     data: {
       ...rest,
       password: hashedPassword,
-    },
-  });
-};
-
-export const verifyUser = async (token: string): Promise<User | null> => {
-  const user = await prisma.user.findFirst({
-    where: { verificationToken: token },
-  });
-
-  if (!user) {
-    return null;
-  }
-
-  return prisma.user.update({
-    where: { id: user.id },
-    data: {
-      isVerified: true,
-      verificationToken: null,
     },
   });
 };

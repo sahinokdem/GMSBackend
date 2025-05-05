@@ -14,7 +14,6 @@ export interface RegisterDto {
     email: string;
     firstName?: string;
     lastName?: string;
-    isVerified: boolean;
   }
   
   export interface TokenDto {
