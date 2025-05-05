@@ -1,0 +1,15 @@
+# Tüm .sh dosyaları (bash script) Linux biçiminde tutulmalı
+*.sh text eol=lf
+
+# Opsiyonel: JavaScript, TypeScript, JSON ve benzeri dosyalar da LF formatta kalsın
+*.js     text eol=lf
+*.ts     text eol=lf
+*.json   text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.md     text eol=lf
+*.html   text eol=lf
+*.css    text eol=lf
+
+# Opsiyonel: Windows ortamında bile bu dosyaların LF olarak kalmasını sağla
+* text=auto

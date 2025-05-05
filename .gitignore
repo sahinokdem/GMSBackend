@@ -35,4 +35,3 @@ npm-debug.log*
 
 #Migrations
 generated/prisma/
-prisma/migrations
