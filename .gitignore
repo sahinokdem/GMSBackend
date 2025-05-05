@@ -34,4 +34,4 @@ npm-debug.log*
 .vscode/*
 
 #Migrations
-generated/prisma/
+
