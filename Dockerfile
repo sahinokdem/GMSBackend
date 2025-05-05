@@ -12,8 +12,9 @@ COPY . .
 
 RUN npx prisma generate
 
-RUN npx prisma migrate dev --name init
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
 
 EXPOSE 5000
 
-CMD ["npm","run","dev"]
+ENTRYPOINT ["./entrypoint.sh"]
