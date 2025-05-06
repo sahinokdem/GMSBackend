@@ -8,7 +8,7 @@ if [ -z "$DATABASE_URL" ]; then
 fi
 
 echo "Running prisma migrate deploy..."
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 
 echo "Starting app..."
 exec npm run dev
