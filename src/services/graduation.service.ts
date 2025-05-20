@@ -3,14 +3,12 @@ import csvParser from 'csv-parser';
 import { Readable } from 'stream';
 
 
-import { 
-  CreateGraduationListDto,
-  ExportOptionsDto, 
+import {  
   GraduationEntryDto, 
   ImportValidationErrorDto, 
   ImportValidationResultDto
 } from '../dtos/graduation.dto';
-import { toGraduationEntryDto, toGraduationListDto } from '../mappers/graduation.mapper';
+import {toGraduationListDto } from '../mappers/graduation.mapper';
 
 const prisma = new PrismaClient();
 
