@@ -9,13 +9,11 @@ const router = Router();
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-// All routes are protected
 router.use(authMiddleware);
 
-router.post('/validate', upload.single('file'), graduationController.validateImport);
-router.post('/', graduationController.createGraduationList);
+router.post('/', upload.single('file'), graduationController.createGraduationList);
 router.get('/', graduationController.getAllGraduationLists);
 router.get('/:id', graduationController.getGraduationList);
-router.post('/export', graduationController.exportGraduationList);
+//router.post('/export', graduationController.exportGraduationList);
 
 export default router;

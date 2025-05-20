@@ -1,14 +1,4 @@
-export enum GraduationStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-}
-
-export enum ProgramType {
-  UNDERGRADUATE = 'UNDERGRADUATE',
-  GRADUATE = 'GRADUATE',
-  PHD = 'PHD',
-}
+import { GraduationStatus } from '@prisma/client';
 
 export interface GraduationEntryDto {
   id?: string;
@@ -18,7 +8,6 @@ export interface GraduationEntryDto {
   gpa: number;
   graduationDate: Date | string;
   department: string;
-  programType: ProgramType;
   creditsEarned: number;
   status?: GraduationStatus;
   notes?: string;

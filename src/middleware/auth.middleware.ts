@@ -3,14 +3,14 @@ import jwt from 'jsonwebtoken';
 import { jwtConfig } from '../config/jwt';
 
 interface TokenPayload {
-  sub: number;
+  sub: string;
   email: string;
 }
 
 declare global {
   namespace Express {
     interface Request {
-      userId?: number;
+      userId?: string;
     }
   }
 }

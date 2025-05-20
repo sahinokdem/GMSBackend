@@ -1,18 +1,14 @@
 import { PrismaClient } from '@prisma/client';
-import * as csv from 'csv-parser';
-import * as fs from 'fs';
-import * as path from 'path';
+import csvParser from 'csv-parser';
 import { Readable } from 'stream';
-import * as ExcelJS from 'exceljs';
-import { createObjectCsvWriter } from 'csv-writer';
+
 
 import { 
   CreateGraduationListDto,
   ExportOptionsDto, 
   GraduationEntryDto, 
   ImportValidationErrorDto, 
-  ImportValidationResultDto, 
-  ProgramType 
+  ImportValidationResultDto
 } from '../dtos/graduation.dto';
 import { toGraduationEntryDto, toGraduationListDto } from '../mappers/graduation.mapper';
 
@@ -30,7 +26,7 @@ export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValid
     let rowIndex = 0;
     
     readableStream
-      .pipe(csv())
+      .pipe(csvParser())
       .on('data', (data) => {
         rowIndex++;
         const rowErrors: { field: string; message: string }[] = [];
@@ -40,33 +36,27 @@ export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValid
         if (!data.studentName) rowErrors.push({ field: 'studentName', message: 'Student name is required' });
         if (!data.studentLastName) rowErrors.push({ field: 'studentLastName', message: 'Student last name is required' });
         
-        // Validate GPA
+        //TO-DO: might need edit
         const gpa = parseFloat(data.gpa);
         if (isNaN(gpa) || gpa < 0 || gpa > 4) {
           rowErrors.push({ field: 'gpa', message: 'GPA must be a number between 0 and 4' });
         }
         
-        // Validate graduation date
+        //TO-DO: might need edit
         const graduationDate = new Date(data.graduationDate);
         if (isNaN(graduationDate.getTime())) {
           rowErrors.push({ field: 'graduationDate', message: 'Invalid graduation date format' });
         }
         
-        // Validate credits earned
+        //TO-DO: might need edit
         const creditsEarned = parseInt(data.creditsEarned);
         if (isNaN(creditsEarned) || creditsEarned < 0) {
           rowErrors.push({ field: 'creditsEarned', message: 'Credits earned must be a positive number' });
         }
         
-        // Validate program type
-        if (!Object.values(ProgramType).includes(data.programType as ProgramType)) {
-          rowErrors.push({ field: 'programType', message: 'Invalid program type' });
-        }
-        
         if (rowErrors.length > 0) {
           errors.push({ row: rowIndex, errors: rowErrors });
         } else {
-          // If validation passes, add to results
           results.push({
             studentId: data.studentId,
             studentName: data.studentName,
@@ -74,7 +64,6 @@ export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValid
             gpa,
             graduationDate,
             department: data.department,
-            programType: data.programType as ProgramType,
             creditsEarned,
             notes: data.notes,
           });
@@ -96,36 +85,50 @@ export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValid
 };
 
 export const createGraduationList = async (
-  data: CreateGraduationListDto, 
+  fileBuffer: Buffer,
+  listName: string,
+  listDescription: string | undefined,
   userId: string
-): Promise<{ id: string }> => {
-  return prisma.$transaction(async (tx) => {
-    // Create the graduation list
+): Promise<{ id: string; isValid: boolean; validationResults?: ImportValidationResultDto }> => {
+  // First validate the CSV
+  const validationResults = await validateCsvImport(fileBuffer);
+  
+  if (!validationResults.isValid) {
+    return { 
+      id: '', 
+      isValid: false,
+      validationResults
+    };
+  }
+  
+  return prisma.$transaction(async (tx) => { //transactional
     const graduationList = await tx.graduationList.create({
       data: {
-        name: data.name,
-        description: data.description,
+        name: listName,
+        description: listDescription,
         createdBy: userId,
       },
     });
     
-    // Create the graduation entries
+    // Create the graduation entries from the validated CSV data
     await tx.graduationEntry.createMany({
-      data: data.entries.map(entry => ({
+      data: validationResults.validEntries.map(entry => ({
         studentId: entry.studentId,
         studentName: entry.studentName,
         studentLastName: entry.studentLastName,
         gpa: entry.gpa,
         graduationDate: new Date(entry.graduationDate),
         department: entry.department,
-        programType: entry.programType,
         creditsEarned: entry.creditsEarned,
         notes: entry.notes,
         graduationListId: graduationList.id,
       })),
     });
     
-    return { id: graduationList.id };
+    return { 
+      id: graduationList.id, 
+      isValid: true 
+    };
   });
 };
 
@@ -142,113 +145,112 @@ export const getGraduationList = async (id: string) => {
   return toGraduationListDto(graduationList);
 };
 
-export const exportGraduationList = async (
-  options: ExportOptionsDto
-): Promise<{ fileName: string; filePath: string }> => {
-  const { graduationListId, format, includeHeaders = true } = options;
+
+//TO:DO - Will refactored and implemented later
+// export const exportGraduationList = async (
+//   options: ExportOptionsDto
+// ): Promise<{ fileName: string; filePath: string }> => {
+//   const { graduationListId, format, includeHeaders = true } = options;
   
-  // Get graduation list
-  const graduationList = await prisma.graduationList.findUnique({
-    where: { id: graduationListId },
-    include: { entries: true },
-  });
+//   // Get graduation list
+//   const graduationList = await prisma.graduationList.findUnique({
+//     where: { id: graduationListId },
+//     include: { entries: true },
+//   });
   
-  if (!graduationList) {
-    throw new Error('Graduation list not found');
-  }
+//   if (!graduationList) {
+//     throw new Error('Graduation list not found');
+//   }
   
-  const fileName = `graduation_list_${graduationList.id}_${new Date().toISOString().split('T')[0]}.${format}`;
-  const tempDir = path.join(__dirname, '../../temp');
+//   const fileName = `graduation_list_${graduationList.id}_${new Date().toISOString().split('T')[0]}.${format}`;
+//   const tempDir = path.join(__dirname, '../../temp');
   
-  if (!fs.existsSync(tempDir)) {
-    fs.mkdirSync(tempDir, { recursive: true });
-  }
+//   if (!fs.existsSync(tempDir)) {
+//     fs.mkdirSync(tempDir, { recursive: true });
+//   }
   
-  const filePath = path.join(tempDir, fileName);
+//   const filePath = path.join(tempDir, fileName);
   
-  // Format graduation entries
-  const entries = graduationList.entries.map(entry => ({
-    studentId: entry.studentId,
-    studentName: entry.studentName,
-    studentLastName: entry.studentLastName,
-    gpa: entry.gpa,
-    graduationDate: entry.graduationDate.toISOString().split('T')[0],
-    department: entry.department,
-    programType: entry.programType,
-    creditsEarned: entry.creditsEarned,
-    status: entry.status,
-    notes: entry.notes || '',
-  }));
+//   // Format graduation entries
+//   const entries = graduationList.entries.map(entry => ({
+//     studentId: entry.studentId,
+//     studentName: entry.studentName,
+//     studentLastName: entry.studentLastName,
+//     gpa: entry.gpa,
+//     graduationDate: entry.graduationDate.toISOString().split('T')[0],
+//     department: entry.department,
+//     creditsEarned: entry.creditsEarned,
+//     status: entry.status,
+//     notes: entry.notes || '',
+//   }));
   
-  if (format === 'csv') {
-    // Write to CSV
-    const csvWriter = createObjectCsvWriter({
-      path: filePath,
-      header: [
-        { id: 'studentId', title: 'Student ID' },
-        { id: 'studentName', title: 'First Name' },
-        { id: 'studentLastName', title: 'Last Name' },
-        { id: 'gpa', title: 'GPA' },
-        { id: 'graduationDate', title: 'Graduation Date' },
-        { id: 'department', title: 'Department' },
-        { id: 'programType', title: 'Program Type' },
-        { id: 'creditsEarned', title: 'Credits Earned' },
-        { id: 'status', title: 'Status' },
-        { id: 'notes', title: 'Notes' },
-      ],
-    });
+//   if (format === 'csv') {
+//     // Write to CSV
+//     const csvWriter = createObjectCsvWriter({
+//       path: filePath,
+//       header: [
+//         { id: 'studentId', title: 'Student ID' },
+//         { id: 'studentName', title: 'First Name' },
+//         { id: 'studentLastName', title: 'Last Name' },
+//         { id: 'gpa', title: 'GPA' },
+//         { id: 'graduationDate', title: 'Graduation Date' },
+//         { id: 'department', title: 'Department' },
+//         { id: 'programType', title: 'Program Type' },
+//         { id: 'creditsEarned', title: 'Credits Earned' },
+//         { id: 'status', title: 'Status' },
+//         { id: 'notes', title: 'Notes' },
+//       ],
+//     });
     
-    await csvWriter.writeRecords(entries);
-  } else if (format === 'excel') {
-    // Write to Excel
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Graduation List');
+//     await csvWriter.writeRecords(entries);
+//   } else if (format === 'excel') {
+//     // Write to Excel
+//     const workbook = new ExcelJS.Workbook();
+//     const worksheet = workbook.addWorksheet('Graduation List');
     
-    // Add headers
-    if (includeHeaders) {
-      worksheet.addRow([
-        'Student ID',
-        'First Name',
-        'Last Name',
-        'GPA',
-        'Graduation Date',
-        'Department',
-        'Program Type',
-        'Credits Earned',
-        'Status',
-        'Notes',
-      ]);
-    }
+//     // Add headers
+//     if (includeHeaders) {
+//       worksheet.addRow([
+//         'Student ID',
+//         'First Name',
+//         'Last Name',
+//         'GPA',
+//         'Graduation Date',
+//         'Department',
+//         'Program Type',
+//         'Credits Earned',
+//         'Status',
+//         'Notes',
+//       ]);
+//     }
     
-    // Add data
-    entries.forEach(entry => {
-      worksheet.addRow([
-        entry.studentId,
-        entry.studentName,
-        entry.studentLastName,
-        entry.gpa,
-        entry.graduationDate,
-        entry.department,
-        entry.programType,
-        entry.creditsEarned,
-        entry.status,
-        entry.notes,
-      ]);
-    });
+//     entries.forEach(entry => {
+//       worksheet.addRow([
+//         entry.studentId,
+//         entry.studentName,
+//         entry.studentLastName,
+//         entry.gpa,
+//         entry.graduationDate,
+//         entry.department,
+//         entry.creditsEarned,
+//         entry.status,
+//         entry.notes,
+//       ]);
+//     });
     
-    await workbook.xlsx.writeFile(filePath);
-  } else {
-    throw new Error('Unsupported format');
-  }
+//     await workbook.xlsx.writeFile(filePath);
+//   } else {
+//     throw new Error('Unsupported format');
+//   }
   
-  return { fileName, filePath };
-};
+//   return { fileName, filePath };
+// };
 
 export const getAllGraduationLists = async () => {
   const lists = await prisma.graduationList.findMany({
     include: {
       entries: {
-        take: 0, // Don't include entries for the list view
+        take: 0,
       },
       _count: {
         select: { entries: true },

@@ -1,5 +1,5 @@
 import { GraduationEntry, GraduationList } from '@prisma/client';
-import { GraduationEntryDto, GraduationListDto } from '../dtos/graduation.dto';
+import {GraduationEntryDto, GraduationListDto} from '../dtos/graduation.dto';
 
 export const toGraduationEntryDto = (entry: GraduationEntry): GraduationEntryDto => {
   return {
@@ -10,7 +10,6 @@ export const toGraduationEntryDto = (entry: GraduationEntry): GraduationEntryDto
     gpa: entry.gpa,
     graduationDate: entry.graduationDate,
     department: entry.department,
-    programType: entry.programType,
     creditsEarned: entry.creditsEarned,
     status: entry.status,
     notes: entry.notes || undefined,
