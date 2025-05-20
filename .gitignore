@@ -1,0 +1,37 @@
+node_modules/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Environment variables
+.env
+*.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+dist/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+*.ipr
+*.iws
+
+*.tsbuildinfo
+*.tgz
+
+#IDE specific files
+.idea/
+*.idea/
+.vscode/
+.vscode/*
+
+#Migrations
+
