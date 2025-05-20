@@ -23,3 +23,44 @@ model AllowedUser {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 }
+
+model GraduationList {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  createdBy   String            @db.Uuid
+  entries     GraduationEntry[]
+}
+
+model GraduationEntry {
+  id              String         @id @default(uuid()) @db.Uuid
+  studentId       String
+  studentName     String
+  studentLastName String
+  gpa             Float
+  graduationDate  DateTime
+  department      String
+  programType     ProgramType
+  creditsEarned   Int
+  status          GraduationStatus @default(PENDING)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  graduationList  GraduationList @relation(fields: [graduationListId], references: [id], onDelete: Cascade)
+  graduationListId String        @db.Uuid
+}
+
+enum GraduationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ProgramType {
+  UNDERGRADUATE
+  GRADUATE
+  PHD
+}
