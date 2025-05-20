@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.routes';
+import graduationRoutes from './routes/graduation.routes';
 import { errorMiddleware } from './middleware/error.middleware';
 
 const app: Application = express();
@@ -18,6 +19,7 @@ app.use(cookieParser());
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/graduation', graduationRoutes);
 
 // Error handling
 app.use(errorMiddleware);

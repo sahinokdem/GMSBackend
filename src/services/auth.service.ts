@@ -19,7 +19,7 @@ export const register = async (userData: RegisterDto): Promise<UserDto> => {
   }
   
   const existingUser = await userService.findUserByEmail(email);
-  if (existingUser && existingUser.isVerified) {
+  if (existingUser) {
     throw new Error('User already exists');
   }
 
