@@ -50,3 +50,25 @@ export interface ExportOptionsDto {
   graduationListId: string;
   includeHeaders?: boolean;
 }
+
+export interface UpdateGraduationEntryDto {
+  studentId?: string;
+  studentName?: string;
+  studentLastName?: string;
+  gpa?: number;
+  graduationDate?: Date | string;
+  department?: string;
+  creditsEarned?: number;
+  status?: GraduationStatus;
+  notes?: string;
+}
+
+export interface ValidationErrorDto {
+  field: string;
+  message: string;
+}
+
+export interface UpdateValidationResultDto {
+  isValid: boolean;
+  errors: ValidationErrorDto[];
+}

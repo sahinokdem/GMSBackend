@@ -15,8 +15,20 @@ router.use(authMiddleware);
 router.use(authorize([Role.DEPARTMENT_SECRETARY]));
 
 router.post('/', upload.single('file'), graduationController.createGraduationList);
-router.get('/', graduationController.getAllGraduationLists);
+
 router.get('/:id', graduationController.getGraduationList);
+
+router.get('/', graduationController.getAllGraduationLists);
+
 router.post('/export', graduationController.exportGraduationList);
+
+// Updated: Now using path parameter for entry ID
+router.put('/entries/:id', graduationController.updateGraduationEntry);
+
+router.delete('/entries/:id', graduationController.deleteGraduationEntry);
+
+router.post('/entries/validate', graduationController.validateGraduationEntryFields);
+
+router.post('/approve/:graduationListId', graduationController.approveGraduationList);
 
 export default router;

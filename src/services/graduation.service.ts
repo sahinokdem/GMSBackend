@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, GraduationStatus } from '@prisma/client';
 import csvParser from 'csv-parser';
 import { Readable } from 'stream';
 import { createObjectCsvWriter } from 'csv-writer';
@@ -7,9 +7,11 @@ import {
   ExportOptionsDto,
   GraduationEntryDto,
   ImportValidationErrorDto,
-  ImportValidationResultDto
-} from '../dtos/graduation.dto';
-import {toGraduationListDto } from '../mappers/graduation.mapper';
+  ImportValidationResultDto,
+  UpdateGraduationEntryDto,
+  ValidationErrorDto,
+  UpdateValidationResultDto} from '../dtos/graduation.dto';
+import {toGraduationListDto, toGraduationEntryDto } from '../mappers/graduation.mapper';
 import path from "path";
 import * as fs from "fs";
 
@@ -122,6 +124,7 @@ export const createGraduationList = async (
         department: entry.department,
         creditsEarned: entry.creditsEarned,
         notes: entry.notes,
+        status: 'UNDER_REVIEW', // Set status to UNDER_REVIEW by default
         graduationListId: graduationList.id,
       })),
     });
@@ -205,6 +208,7 @@ export const exportGraduationList = async (
   return { fileName, filePath };
 };
 
+// Might be unnecessary
 export const getAllGraduationLists = async () => {
   const lists = await prisma.graduationList.findMany({
     include: {
@@ -224,4 +228,246 @@ export const getAllGraduationLists = async () => {
     createdAt: list.createdAt,
     entriesCount: list._count.entries,
   }));
+};
+
+export const updateGraduationEntry = async (
+  id: string,
+  entryData: UpdateGraduationEntryDto
+): Promise<{ isValid: boolean; errors?: ValidationErrorDto[]; updatedEntry?: GraduationEntryDto }> => {
+  // Validate the entry data
+  const validationResult = validateGraduationEntryUpdate(entryData);
+  
+  if (!validationResult.isValid) {
+    return { 
+      isValid: false, 
+      errors: validationResult.errors 
+    };
+  }
+  
+  // Find the entry first to ensure it exists
+  const existingEntry = await prisma.graduationEntry.findUnique({
+    where: { id }
+  });
+  
+  if (!existingEntry) {
+    return { 
+      isValid: false, 
+      errors: [{ field: 'id', message: 'Graduation entry not found' }] 
+    };
+  }
+  
+  // Restrict status updates to only toggle between UNDER_REVIEW and PENDING_ISSUES
+  if (entryData.status && 
+      entryData.status !== 'UNDER_REVIEW' && 
+      entryData.status !== 'PENDING_ISSUES') {
+    return {
+      isValid: false,
+      errors: [{ field: 'status', message: 'Status can only be updated to UNDER_REVIEW or PENDING_ISSUES' }]
+    };
+  }
+  
+  // Update the entry
+  const updatedEntry = await prisma.graduationEntry.update({
+    where: { id },
+    data: {
+      studentId: entryData.studentId,
+      studentName: entryData.studentName,
+      studentLastName: entryData.studentLastName,
+      gpa: entryData.gpa,
+      graduationDate: entryData.graduationDate ? new Date(entryData.graduationDate) : undefined,
+      department: entryData.department,
+      creditsEarned: entryData.creditsEarned,
+      status: entryData.status,
+      notes: entryData.notes,
+    }
+  });
+  
+  return { 
+    isValid: true, 
+    updatedEntry: toGraduationEntryDto(updatedEntry) 
+  };
+};
+
+export const validateGraduationEntryUpdate = (
+  entryData: UpdateGraduationEntryDto
+): UpdateValidationResultDto => {
+  const errors: ValidationErrorDto[] = [];
+  
+  // GPA validation - must be above 2.5
+  if (entryData.gpa !== undefined) {
+    if (isNaN(entryData.gpa) || entryData.gpa < 2.5 || entryData.gpa > 4) {
+      errors.push({ 
+        field: 'gpa', 
+        message: 'GPA must be a number between 2.5 and 4' 
+      });
+    }
+  }
+  
+  // Graduation date validation - must be between June 2025 and September 2025
+  if (entryData.graduationDate) {
+    const graduationDate = new Date(entryData.graduationDate);
+    
+    if (isNaN(graduationDate.getTime())) {
+      errors.push({ 
+        field: 'graduationDate', 
+        message: 'Invalid graduation date format' 
+      });
+    } else {
+      const minDate = new Date('2025-06-01');
+      const maxDate = new Date('2025-09-30');
+      
+      if (graduationDate < minDate || graduationDate > maxDate) {
+        errors.push({ 
+          field: 'graduationDate', 
+          message: 'Graduation date must be between June 2025 and September 2025' 
+        });
+      }
+    }
+  }
+  
+  // Credits earned validation - must be at least 140
+  if (entryData.creditsEarned !== undefined) {
+    if (isNaN(entryData.creditsEarned) || entryData.creditsEarned < 140) {
+      errors.push({ 
+        field: 'creditsEarned', 
+        message: 'Credits earned must be at least 140' 
+      });
+    }
+  }
+  
+  return {
+    isValid: errors.length === 0,
+    errors
+  };
+};
+
+export const deleteGraduationEntry = async (
+  entryId: string
+): Promise<boolean> => {
+  try {
+    // Check if entry exists
+    const entry = await prisma.graduationEntry.findUnique({
+      where: { id: entryId }
+    });
+    
+    if (!entry) {
+      return false;
+    }
+    
+    // Delete the entry
+    await prisma.graduationEntry.delete({
+      where: { id: entryId }
+    });
+    
+    return true;
+  } catch (error) {
+    console.error('Error deleting graduation entry:', error);
+    return false;
+  }
+};
+
+export const validateAllGraduationEntries = async (
+  listId: string
+): Promise<{ isValid: boolean; invalidEntries: { id: string; studentName: string; studentLastName: string; studentId: string; errors: ValidationErrorDto[] }[] }> => {
+  // Get all entries in the list
+  const entries = await prisma.graduationEntry.findMany({
+    where: { graduationListId: listId }
+  });
+  
+  if (entries.length === 0) {
+    return { isValid: true, invalidEntries: [] };
+  }
+  
+  // Validate each entry
+  const invalidEntries = entries.map(entry => {
+    const validationResult = validateGraduationEntryUpdate({
+      gpa: entry.gpa,
+      graduationDate: entry.graduationDate,
+      creditsEarned: entry.creditsEarned
+    });
+    
+    return {
+      id: entry.id,
+      studentId: entry.studentId,
+      studentName: entry.studentName,
+      studentLastName: entry.studentLastName,
+      isValid: validationResult.isValid,
+      errors: validationResult.errors
+    };
+  }).filter(result => !result.isValid);
+  
+  return {
+    isValid: invalidEntries.length === 0,
+    invalidEntries
+  };
+};
+
+// Rename and refactor function to only allow approval if all entries are valid
+export const approveGraduationList = async (
+  listId: string
+): Promise<{ 
+  success: boolean; 
+  message?: string; 
+  invalidEntries?: { 
+    id: string; 
+    studentId: string;
+    studentName: string; 
+    studentLastName: string; 
+    errors: ValidationErrorDto[] 
+  }[] 
+}> => {
+  // Check if the list exists
+  const list = await prisma.graduationList.findUnique({
+    where: { id: listId },
+    include: { entries: true },
+  });
+  
+  if (!list) {
+    return { success: false, message: 'Graduation list not found' };
+  }
+  
+  // Validate all entries to ensure they can be approved
+  const validationResult = await validateAllGraduationEntries(listId);
+  
+  if (!validationResult.isValid) {
+    return { 
+      success: false, 
+      message: 'Cannot approve list: Some entries have validation errors',
+      invalidEntries: validationResult.invalidEntries
+    };
+  }
+  
+  // Update all entries in the list to APPROVED status
+  await prisma.graduationEntry.updateMany({
+    where: { graduationListId: listId },
+    data: { status: 'APPROVED' }
+  });
+
+  return { success: true };
+};
+
+// Keep the old function name as a wrapper for backward compatibility
+export const setGraduationListStatus = async (
+  listId: string,
+  status: GraduationStatus
+): Promise<{ 
+  success: boolean; 
+  message?: string; 
+  invalidEntries?: { 
+    id: string; 
+    studentId: string;
+    studentName: string; 
+    studentLastName: string; 
+    errors: ValidationErrorDto[] 
+  }[] 
+}> => {
+  // Only allow APPROVED status through this function
+  if (status !== 'APPROVED') {
+    return { 
+      success: false, 
+      message: 'Only APPROVED status is supported. Use approveGraduationList instead.' 
+    };
+  }
+  
+  return approveGraduationList(listId);
 };
