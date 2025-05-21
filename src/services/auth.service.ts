@@ -6,16 +6,16 @@ import { toUserDto } from '../mappers/auth.mapper';
 import { User } from '@prisma/client';
 
 export const register = async (userData: RegisterDto): Promise<UserDto> => {
-  const { email } = userData;
+  const { email, role } = userData;
   
   // Validations
   if (!email.endsWith('.iyte.edu.tr')) {
     throw new Error('Only .iyte.edu.tr email addresses are allowed');
   }
   
-  const isAllowed = await userService.isUserAllowed(email);
+  const isAllowed = await userService.isUserAllowed(email, role);
   if (!isAllowed) {
-    throw new Error('User is not in the allowed list');
+    throw new Error('User is not in the allowed list or role does not match');
   }
   
   const existingUser = await userService.findUserByEmail(email);
@@ -57,6 +57,7 @@ const generateToken = (user: User): TokenDto => {
   const payload = {
     sub: user.id,
     email: user.email,
+    role: user.role,
   };
   
   const token = jwt.sign(payload, jwtConfig.secret, {

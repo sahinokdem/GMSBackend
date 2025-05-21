@@ -1,8 +1,11 @@
+import { Role } from '@prisma/client';
+
 export interface RegisterDto {
     email: string;
     password: string;
     firstName?: string;
     lastName?: string;
+    role: Role;
   }
   
   export interface LoginDto {
@@ -14,6 +17,7 @@ export interface RegisterDto {
     email: string;
     firstName?: string;
     lastName?: string;
+    role: Role;
   }
   
   export interface TokenDto {
