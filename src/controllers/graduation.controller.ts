@@ -97,3 +97,13 @@ export const getAllGraduationLists = async (req: Request, res: Response): Promis
     }
   }
 };
+
+export const getGraduationRankings = async (req: Request, res: Response) => {
+  try {
+    const rankings = await graduationService.getRankedGraduationEntries();
+    res.status(200).json({ data: rankings });
+  } catch (error) {
+    console.error('Error fetching graduation rankings:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
