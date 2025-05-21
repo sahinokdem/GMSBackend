@@ -1,16 +1,19 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { jwtConfig } from '../config/jwt';
+import { Role } from '@prisma/client';
 
 interface TokenPayload {
   sub: string;
   email: string;
+  role: Role;
 }
 
 declare global {
   namespace Express {
     interface Request {
       userId?: string;
+      userRole?: Role;
     }
   }
 }
@@ -34,6 +37,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction):
   try {
     const decoded = jwt.verify(token, jwtConfig.secret) as unknown as TokenPayload;
     req.userId = decoded.sub;
+    req.userRole = decoded.role;
     next();
   } catch (error) {
     res.status(401).json({ message: 'Invalid or expired token' });
