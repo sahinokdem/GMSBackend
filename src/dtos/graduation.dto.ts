@@ -46,7 +46,7 @@ export interface CreateGraduationListDto {
 }
 
 export interface ExportOptionsDto {
-  format: 'csv' | 'excel';
+  format: 'csv';
   graduationListId: string;
   includeHeaders?: boolean;
 }

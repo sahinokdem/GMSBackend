@@ -17,6 +17,6 @@ router.use(authorize([Role.DEPARTMENT_SECRETARY]));
 router.post('/', upload.single('file'), graduationController.createGraduationList);
 router.get('/', graduationController.getAllGraduationLists);
 router.get('/:id', graduationController.getGraduationList);
-//router.post('/export', graduationController.exportGraduationList);
+router.post('/export', graduationController.exportGraduationList);
 
 export default router;
