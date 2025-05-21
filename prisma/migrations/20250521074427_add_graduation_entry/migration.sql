@@ -2,29 +2,6 @@
 CREATE TYPE "GraduationStatus" AS ENUM ('NEW', 'SUBMITTED', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED');
 
 -- CreateTable
-CREATE TABLE "User" (
-    "id" UUID NOT NULL,
-    "email" TEXT NOT NULL,
-    "password" TEXT NOT NULL,
-    "firstName" TEXT,
-    "lastName" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "AllowedUser" (
-    "id" SERIAL NOT NULL,
-    "email" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "AllowedUser_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "GraduationList" (
     "id" UUID NOT NULL,
     "name" TEXT NOT NULL,
@@ -54,12 +31,6 @@ CREATE TABLE "GraduationEntry" (
 
     CONSTRAINT "GraduationEntry_pkey" PRIMARY KEY ("id")
 );
-
--- CreateIndex
-CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
-
--- CreateIndex
-CREATE UNIQUE INDEX "AllowedUser_email_key" ON "AllowedUser"("email");
 
 -- AddForeignKey
 ALTER TABLE "GraduationEntry" ADD CONSTRAINT "GraduationEntry_graduationListId_fkey" FOREIGN KEY ("graduationListId") REFERENCES "GraduationList"("id") ON DELETE CASCADE ON UPDATE CASCADE;
