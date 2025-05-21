@@ -24,6 +24,15 @@ model AllowedUser {
   updatedAt DateTime @default(now())
 }
 
+<<<<<<< HEAD
+model Curriculum {
+  id         Int      @id @default(autoincrement())
+  courseCode String   @unique
+  courseName String
+  credits    Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+=======
 model GraduationList {
   id          String            @id @default(uuid()) @db.Uuid
   name        String
@@ -60,4 +69,5 @@ enum GraduationStatus {
   APPROVED
   REJECTED
   COMPLETED
+>>>>>>> origin/main
 }
