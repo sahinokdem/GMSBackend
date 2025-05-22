@@ -1,4 +1,4 @@
-import { PrismaClient, User } from '@prisma/client';
+import { PrismaClient, User, Role } from '@prisma/client';
 import { RegisterDto } from '../dtos/auth.dto';
 import * as bcrypt from 'bcrypt';
 
@@ -10,12 +10,12 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
   });
 };
 
-export const isUserAllowed = async (email: string): Promise<boolean> => {
+export const isUserAllowed = async (email: string, role: Role): Promise<boolean> => {
   const allowedUser = await prisma.allowedUser.findUnique({
     where: { email },
   });
   
-  return !!allowedUser;
+  return !!allowedUser && allowedUser.role === role;
 };
 
 export const createUser = async (userData: RegisterDto): Promise<User> => {
