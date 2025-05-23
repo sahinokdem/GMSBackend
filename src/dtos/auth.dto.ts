@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { AcademicYear, Role } from '@prisma/client';
 
 export interface RegisterDto {
     email: string;
@@ -6,6 +6,8 @@ export interface RegisterDto {
     firstName?: string;
     lastName?: string;
     role: Role;
+    studentId?: string;
+    academicYear?: AcademicYear;
   }
   
   export interface LoginDto {
