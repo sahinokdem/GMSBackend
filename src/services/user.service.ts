@@ -1,4 +1,4 @@
-import { PrismaClient, User, Role } from '@prisma/client';
+import { PrismaClient, User, Role, AcademicYear } from '@prisma/client';
 import { RegisterDto } from '../dtos/auth.dto';
 import * as bcrypt from 'bcrypt';
 
@@ -19,14 +19,36 @@ export const isUserAllowed = async (email: string, role: Role): Promise<boolean>
 };
 
 export const createUser = async (userData: RegisterDto): Promise<User> => {
-  const { password, ...rest } = userData;
+  const { password, studentId, academicYear, ...rest } = userData;
+  
+  // Check if studentId is provided when role is STUDENT
+  if (rest.role === Role.STUDENT && !studentId) {
+    throw new Error('Student ID is required for student registration');
+  }
+  
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  return prisma.user.create({
-    data: {
-      ...rest,
-      password: hashedPassword,
-    },
+  // Use a transaction to ensure both user and student records are created atomically
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: {
+        ...rest,
+        password: hashedPassword,
+      },
+    });
+
+    // If the role is STUDENT, create a student record
+    if (user.role === Role.STUDENT) {
+      await tx.student.create({
+        data: {
+          userId: user.id,
+          studentId: studentId!,
+          academicYear: academicYear!,
+        },
+      });
+    }
+
+    return user;
   });
 };
 
