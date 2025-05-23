@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.routes';
 import graduationRoutes from './routes/graduation.routes';
+import advisorGraduationApplicationRoutes from './routes/advisorGraduationApplication.routes';
 
 import { errorMiddleware } from './middleware/error.middleware';
 
@@ -21,7 +22,7 @@ app.use(cookieParser());
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/graduation', graduationRoutes);
-
+app.use('/api/advisor/graduation-applications', advisorGraduationApplicationRoutes);
 
 // Error handling
 app.use(errorMiddleware);
