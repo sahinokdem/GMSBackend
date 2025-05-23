@@ -3,7 +3,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.routes';
-import curriculumRoutes from './routes/curriculum.routes';
 import graduationRoutes from './routes/graduation.routes';
 import advisorGraduationApplicationRoutes from './routes/advisorGraduationApplication.routes';
 
@@ -22,7 +21,6 @@ app.use(cookieParser());
 
 // Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/curriculum', curriculumRoutes);
 app.use('/api/graduation', graduationRoutes);
 app.use('/api/advisor/graduation-applications', advisorGraduationApplicationRoutes);
 
