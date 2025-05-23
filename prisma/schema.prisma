@@ -73,6 +73,23 @@ model GraduationEntry {
   graduationListId String         @db.Uuid
 }
 
+model GraduationApplication {
+  id                String              @id @default(uuid()) @db.Uuid
+  studentId         String
+  studentName       String
+  studentLastName   String
+  submissionDate    DateTime            @default(now())
+  reviewDate        DateTime?
+  status            ApplicationStatus   @default(PENDING)
+  feedback          String?
+  gpaOverall        Float
+  departmentId      String
+  departmentName    String
+  advisorId         String?             @db.Uuid
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt @db.Timestamp(6)
+}
+
 enum GraduationStatus {
   NEW
   SUBMITTED
@@ -81,4 +98,12 @@ enum GraduationStatus {
   APPROVED
   REJECTED
   COMPLETED
+}
+
+enum ApplicationStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RETURNED_FOR_REVISION
 }
