@@ -12,6 +12,32 @@ import {toGraduationListDto } from '../mappers/graduation.mapper';
 
 const prisma = new PrismaClient();
 
+// POST /:id/cover-letter
+export const generateCoverLetter = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { notes } = req.body;
+
+  const entry = await prisma.graduationEntry.findUnique({ where: { id } });
+
+  if (!entry || entry.status !== 'APPROVED') {
+    return res.status(400).json({ message: 'Graduation entry must be APPROVED to complete cover letter.' });
+  }
+
+  const updated = await prisma.graduationEntry.update({
+    where: { id },
+    data: {
+      notes,
+      status: 'COMPLETED'
+    }
+  });
+
+  return res.json({
+    message: 'Cover letter generated and status updated to COMPLETED.',
+    entry: updated
+  });
+};
+
+
 export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValidationResultDto> => {
   const results: GraduationEntryDto[] = [];
   const errors: ImportValidationErrorDto[] = [];

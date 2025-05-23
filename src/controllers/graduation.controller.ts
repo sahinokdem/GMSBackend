@@ -1,6 +1,36 @@
 import { Request, Response } from 'express';
 import * as graduationService from '../services/graduation.service';
 
+export const getCoverLetterData = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
+  try {
+    const data = await graduationService.getCoverLetterAutoFill(id);
+    res.json(data);
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(400).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  }
+};
+
+export const generateCoverLetter = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
+  const { notes } = req.body;
+  try {
+    const updatedEntry = await graduationService.generateCoverLetter(id, notes);
+    res.json(updatedEntry);
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(400).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  }
+};
+
+
 export const createGraduationList = async (req: Request, res: Response): Promise<void> => {
   try {
     if (!req.file) {

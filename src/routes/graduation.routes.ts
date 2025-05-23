@@ -19,4 +19,8 @@ router.get('/', graduationController.getAllGraduationLists);
 router.get('/:id', graduationController.getGraduationList);
 //router.post('/export', graduationController.exportGraduationList);
 
+router.get('/:id/cover-letter', graduationController.getCoverLetterData);
+router.post('/:id/cover-letter', graduationController.generateCoverLetter);
+
+
 export default router;
