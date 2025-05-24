@@ -1,14 +1,19 @@
 import { Request, Response } from 'express';
 import * as graduationService from '../services/graduation.service';
+import { GenerateCoverLetterDto } from '../dtos/graduation.dto';
 
 export const getCoverLetterData = async (req: Request, res: Response): Promise<void> => {
-  const { id } = req.params;
   try {
+    const { id } = req.params;
     const data = await graduationService.getCoverLetterAutoFill(id);
-    res.json(data);
+    res.status(200).json(data);
   } catch (error) {
     if (error instanceof Error) {
-      res.status(400).json({ message: error.message });
+      if (error.message === 'Graduation entry not found') {
+        res.status(404).json({ message: error.message });
+      } else {
+        res.status(400).json({ message: error.message });
+      }
     } else {
       res.status(500).json({ message: 'Internal server error' });
     }
@@ -16,14 +21,26 @@ export const getCoverLetterData = async (req: Request, res: Response): Promise<v
 };
 
 export const generateCoverLetter = async (req: Request, res: Response): Promise<void> => {
-  const { id } = req.params;
-  const { notes } = req.body;
   try {
-    const updatedEntry = await graduationService.generateCoverLetter(id, notes);
-    res.json(updatedEntry);
+    const { id } = req.params;
+    const { notes }: GenerateCoverLetterDto = req.body;
+    
+    if (!notes) {
+      res.status(400).json({ message: 'Notes are required' });
+      return;
+    }
+    
+    const result = await graduationService.generateCoverLetter(id, notes);
+    res.status(200).json(result);
   } catch (error) {
     if (error instanceof Error) {
-      res.status(400).json({ message: error.message });
+      if (error.message === 'Graduation entry not found') {
+        res.status(404).json({ message: error.message });
+      } else if (error.message === 'Graduation entry must be APPROVED to generate cover letter') {
+        res.status(400).json({ message: error.message });
+      } else {
+        res.status(400).json({ message: error.message });
+      }
     } else {
       res.status(500).json({ message: 'Internal server error' });
     }
