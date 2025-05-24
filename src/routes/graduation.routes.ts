@@ -129,17 +129,295 @@ router.get('/', graduationController.getAllGraduationLists);
  */
 router.get('/:id', graduationController.getGraduationList);
 
-router.get('/', graduationController.getAllGraduationLists);
-
+/**
+ * @swagger
+ * /api/graduation/export:
+ *   post:
+ *     summary: Export graduation list to CSV file
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               graduationListId:
+ *                 type: string
+ *                 format: uuid
+ *                 description: ID of the graduation list to export
+ *               includeHeaders:
+ *                 type: boolean
+ *                 description: Whether to include headers in the CSV file
+ *             required:
+ *               - graduationListId
+ *     responses:
+ *       200:
+ *         description: CSV file download initiated
+ *         content:
+ *           text/csv:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *         headers:
+ *           Content-Disposition:
+ *             description: Attachment filename
+ *             schema:
+ *               type: string
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Graduation list not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.post('/export', graduationController.exportGraduationList);
 
-// Updated: Now using path parameter for entry ID
+/**
+ * @swagger
+ * /api/graduation/entries/{id}:
+ *   put:
+ *     summary: Update graduation entry
+ *     description: Update graduation entry details. Status can only be changed to UNDER_REVIEW or PENDING_ISSUES.
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Graduation entry ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               studentId:
+ *                 type: string
+ *               studentName:
+ *                 type: string
+ *               studentLastName:
+ *                 type: string
+ *               gpa:
+ *                 type: number
+ *                 minimum: 2.5
+ *                 maximum: 4
+ *               graduationDate:
+ *                 type: string
+ *                 format: date
+ *                 description: Must be between June 2025 and September 2025
+ *               department:
+ *                 type: string
+ *               creditsEarned:
+ *                 type: number
+ *                 minimum: 140
+ *               status:
+ *                 type: string
+ *                 enum: [UNDER_REVIEW, PENDING_ISSUES]
+ *                 description: Can only be updated to UNDER_REVIEW or PENDING_ISSUES
+ *               notes:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Graduation entry updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 entry:
+ *                   $ref: '#/components/schemas/GraduationEntry'
+ *       400:
+ *         description: Bad request or validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Graduation entry not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.put('/entries/:id', graduationController.updateGraduationEntry);
 
+/**
+ * @swagger
+ * /api/graduation/entries/{id}:
+ *   delete:
+ *     summary: Delete graduation entry
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Graduation entry ID
+ *     responses:
+ *       200:
+ *         description: Graduation entry deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Graduation entry not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.delete('/entries/:id', graduationController.deleteGraduationEntry);
 
+/**
+ * @swagger
+ * /api/graduation/entries/validate:
+ *   post:
+ *     summary: Validate graduation entry fields
+ *     description: Validate graduation entry data without saving. Used for frontend validation.
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               gpa:
+ *                 type: number
+ *                 minimum: 2.5
+ *                 maximum: 4
+ *               graduationDate:
+ *                 type: string
+ *                 format: date
+ *               creditsEarned:
+ *                 type: number
+ *                 minimum: 140
+ *     responses:
+ *       200:
+ *         description: Validation result
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 isValid:
+ *                   type: boolean
+ *                 errors:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       field:
+ *                         type: string
+ *                       message:
+ *                         type: string
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.post('/entries/validate', graduationController.validateGraduationEntryFields);
 
+/**
+ * @swagger
+ * /api/graduation/approve/{graduationListId}:
+ *   post:
+ *     summary: Approve graduation list
+ *     description: Approve all entries in a graduation list. All entries must pass validation before approval.
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: graduationListId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Graduation list ID
+ *     responses:
+ *       200:
+ *         description: Graduation list approved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Bad request or validation errors
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 invalidEntries:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                         format: uuid
+ *                       studentId:
+ *                         type: string
+ *                       studentName:
+ *                         type: string
+ *                       studentLastName:
+ *                         type: string
+ *                       errors:
+ *                         type: array
+ *                         items:
+ *                           type: object
+ *                           properties:
+ *                             field:
+ *                               type: string
+ *                             message:
+ *                               type: string
+ *       404:
+ *         description: Graduation list not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.post('/approve/:graduationListId', graduationController.approveGraduationList);
 
 /**

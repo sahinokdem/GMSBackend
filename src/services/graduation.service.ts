@@ -486,29 +486,3 @@ export const approveGraduationList = async (
 
   return { success: true };
 };
-
-// Keep the old function name as a wrapper for backward compatibility
-export const setGraduationListStatus = async (
-  listId: string,
-  status: GraduationStatus
-): Promise<{
-  success: boolean;
-  message?: string;
-  invalidEntries?: {
-    id: string;
-    studentId: string;
-    studentName: string;
-    studentLastName: string;
-    errors: ValidationErrorDto[]
-  }[]
-}> => {
-  // Only allow APPROVED status through this function
-  if (status !== 'APPROVED') {
-    return {
-      success: false,
-      message: 'Only APPROVED status is supported. Use approveGraduationList instead.'
-    };
-  }
-
-  return approveGraduationList(listId);
-};
