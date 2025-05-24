@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes';
 import graduationRoutes from './routes/graduation.routes';
 import advisorGraduationApplicationRoutes from './routes/advisorGraduationApplication.routes';
 import studentGraduationApplicationRoutes from './routes/studentGraduationApplication.routes';
+import adminRoutes from "./routes/admin.routes";
 
 import { errorMiddleware } from './middleware/error.middleware';
 
@@ -25,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/graduation', graduationRoutes);
 app.use('/api/advisor/graduation-applications', advisorGraduationApplicationRoutes);
 app.use('/api/student/graduation-applications', studentGraduationApplicationRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Error handling
 app.use(errorMiddleware);
