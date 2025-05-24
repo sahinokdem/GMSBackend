@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import * as graduationController from '../controllers/graduation.controller';
 import { authMiddleware } from '../middleware/auth.middleware';
-import { authorize } from '../middleware/role.middleware';
+import { roleMiddleware as authorize } from '../middleware/role.middleware';
 import { Role } from '@prisma/client';
 import multer from 'multer';
 
