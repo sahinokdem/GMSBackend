@@ -10,12 +10,53 @@ import {
   ImportValidationResultDto,
   UpdateGraduationEntryDto,
   ValidationErrorDto,
-  UpdateValidationResultDto} from '../dtos/graduation.dto';
-import {toGraduationListDto, toGraduationEntryDto } from '../mappers/graduation.mapper';
+  UpdateValidationResultDto,
+  CoverLetterDataDto,
+  CoverLetterResponseDto
+} from '../dtos/graduation.dto';
+import {toGraduationListDto, toGraduationEntryDto, toCoverLetterDataDto, toCoverLetterResponseDto } from '../mappers/graduation.mapper';
 import path from "path";
 import * as fs from "fs";
 
 const prisma = new PrismaClient();
+
+// GET /:id/cover-letter - Get cover letter data for auto-fill
+export const getCoverLetterAutoFill = async (entryId: string): Promise<CoverLetterDataDto> => {
+  const entry = await prisma.graduationEntry.findUnique({
+    where: { id: entryId }
+  });
+
+  if (!entry) {
+    throw new Error('Graduation entry not found');
+  }
+
+  return toCoverLetterDataDto(entry);
+};
+
+// POST /:id/cover-letter - Generate cover letter and update status
+export const generateCoverLetter = async (entryId: string, notes: string): Promise<CoverLetterResponseDto> => {
+  const entry = await prisma.graduationEntry.findUnique({
+    where: { id: entryId }
+  });
+
+  if (!entry) {
+    throw new Error('Graduation entry not found');
+  }
+
+  if (entry.status !== 'APPROVED') {
+    throw new Error('Graduation entry must be APPROVED to generate cover letter');
+  }
+
+  const updatedEntry = await prisma.graduationEntry.update({
+    where: { id: entryId },
+    data: {
+      notes,
+      status: 'COMPLETED'
+    }
+  });
+
+  return toCoverLetterResponseDto(updatedEntry, 'Cover letter generated and status updated to COMPLETED');
+};
 
 export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValidationResultDto> => {
   const results: GraduationEntryDto[] = [];
@@ -186,7 +227,7 @@ export const exportGraduationList = async (
     status: entry.status,
     notes: entry.notes || '',
   }));
-  
+
   // Write to CSV
   const csvWriter = createObjectCsvWriter({
     path: filePath,
@@ -202,7 +243,7 @@ export const exportGraduationList = async (
       { id: 'notes', title: 'Notes' },
     ],
   });
-  
+
   await csvWriter.writeRecords(entries);
   
   return { fileName, filePath };
@@ -236,36 +277,36 @@ export const updateGraduationEntry = async (
 ): Promise<{ isValid: boolean; errors?: ValidationErrorDto[]; updatedEntry?: GraduationEntryDto }> => {
   // Validate the entry data
   const validationResult = validateGraduationEntryUpdate(entryData);
-  
+
   if (!validationResult.isValid) {
-    return { 
-      isValid: false, 
-      errors: validationResult.errors 
+    return {
+      isValid: false,
+      errors: validationResult.errors
     };
   }
-  
+
   // Find the entry first to ensure it exists
   const existingEntry = await prisma.graduationEntry.findUnique({
     where: { id }
   });
-  
+
   if (!existingEntry) {
-    return { 
-      isValid: false, 
-      errors: [{ field: 'id', message: 'Graduation entry not found' }] 
+    return {
+      isValid: false,
+      errors: [{ field: 'id', message: 'Graduation entry not found' }]
     };
   }
-  
+
   // Restrict status updates to only toggle between UNDER_REVIEW and PENDING_ISSUES
-  if (entryData.status && 
-      entryData.status !== 'UNDER_REVIEW' && 
+  if (entryData.status &&
+      entryData.status !== 'UNDER_REVIEW' &&
       entryData.status !== 'PENDING_ISSUES') {
     return {
       isValid: false,
       errors: [{ field: 'status', message: 'Status can only be updated to UNDER_REVIEW or PENDING_ISSUES' }]
     };
   }
-  
+
   // Update the entry
   const updatedEntry = await prisma.graduationEntry.update({
     where: { id },
@@ -281,10 +322,10 @@ export const updateGraduationEntry = async (
       notes: entryData.notes,
     }
   });
-  
-  return { 
-    isValid: true, 
-    updatedEntry: toGraduationEntryDto(updatedEntry) 
+
+  return {
+    isValid: true,
+    updatedEntry: toGraduationEntryDto(updatedEntry)
   };
 };
 
@@ -292,49 +333,49 @@ export const validateGraduationEntryUpdate = (
   entryData: UpdateGraduationEntryDto
 ): UpdateValidationResultDto => {
   const errors: ValidationErrorDto[] = [];
-  
+
   // GPA validation - must be above 2.5
   if (entryData.gpa !== undefined) {
     if (isNaN(entryData.gpa) || entryData.gpa < 2.5 || entryData.gpa > 4) {
-      errors.push({ 
-        field: 'gpa', 
-        message: 'GPA must be a number between 2.5 and 4' 
+      errors.push({
+        field: 'gpa',
+        message: 'GPA must be a number between 2.5 and 4'
       });
     }
   }
-  
+
   // Graduation date validation - must be between June 2025 and September 2025
   if (entryData.graduationDate) {
     const graduationDate = new Date(entryData.graduationDate);
-    
+
     if (isNaN(graduationDate.getTime())) {
-      errors.push({ 
-        field: 'graduationDate', 
-        message: 'Invalid graduation date format' 
+      errors.push({
+        field: 'graduationDate',
+        message: 'Invalid graduation date format'
       });
     } else {
       const minDate = new Date('2025-06-01');
       const maxDate = new Date('2025-09-30');
-      
+
       if (graduationDate < minDate || graduationDate > maxDate) {
-        errors.push({ 
-          field: 'graduationDate', 
-          message: 'Graduation date must be between June 2025 and September 2025' 
+        errors.push({
+          field: 'graduationDate',
+          message: 'Graduation date must be between June 2025 and September 2025'
         });
       }
     }
   }
-  
+
   // Credits earned validation - must be at least 140
   if (entryData.creditsEarned !== undefined) {
     if (isNaN(entryData.creditsEarned) || entryData.creditsEarned < 140) {
-      errors.push({ 
-        field: 'creditsEarned', 
-        message: 'Credits earned must be at least 140' 
+      errors.push({
+        field: 'creditsEarned',
+        message: 'Credits earned must be at least 140'
       });
     }
   }
-  
+
   return {
     isValid: errors.length === 0,
     errors
@@ -349,16 +390,16 @@ export const deleteGraduationEntry = async (
     const entry = await prisma.graduationEntry.findUnique({
       where: { id: entryId }
     });
-    
+
     if (!entry) {
       return false;
     }
-    
+
     // Delete the entry
     await prisma.graduationEntry.delete({
       where: { id: entryId }
     });
-    
+
     return true;
   } catch (error) {
     console.error('Error deleting graduation entry:', error);
@@ -373,11 +414,11 @@ export const validateAllGraduationEntries = async (
   const entries = await prisma.graduationEntry.findMany({
     where: { graduationListId: listId }
   });
-  
+
   if (entries.length === 0) {
     return { isValid: true, invalidEntries: [] };
   }
-  
+
   // Validate each entry
   const invalidEntries = entries.map(entry => {
     const validationResult = validateGraduationEntryUpdate({
@@ -385,7 +426,7 @@ export const validateAllGraduationEntries = async (
       graduationDate: entry.graduationDate,
       creditsEarned: entry.creditsEarned
     });
-    
+
     return {
       id: entry.id,
       studentId: entry.studentId,
@@ -395,7 +436,7 @@ export const validateAllGraduationEntries = async (
       errors: validationResult.errors
     };
   }).filter(result => !result.isValid);
-  
+
   return {
     isValid: invalidEntries.length === 0,
     invalidEntries
@@ -405,38 +446,38 @@ export const validateAllGraduationEntries = async (
 // Rename and refactor function to only allow approval if all entries are valid
 export const approveGraduationList = async (
   listId: string
-): Promise<{ 
-  success: boolean; 
-  message?: string; 
-  invalidEntries?: { 
-    id: string; 
+): Promise<{
+  success: boolean;
+  message?: string;
+  invalidEntries?: {
+    id: string;
     studentId: string;
-    studentName: string; 
-    studentLastName: string; 
-    errors: ValidationErrorDto[] 
-  }[] 
+    studentName: string;
+    studentLastName: string;
+    errors: ValidationErrorDto[]
+  }[]
 }> => {
   // Check if the list exists
   const list = await prisma.graduationList.findUnique({
     where: { id: listId },
     include: { entries: true },
   });
-  
+
   if (!list) {
     return { success: false, message: 'Graduation list not found' };
   }
-  
+
   // Validate all entries to ensure they can be approved
   const validationResult = await validateAllGraduationEntries(listId);
-  
+
   if (!validationResult.isValid) {
-    return { 
-      success: false, 
+    return {
+      success: false,
       message: 'Cannot approve list: Some entries have validation errors',
       invalidEntries: validationResult.invalidEntries
     };
   }
-  
+
   // Update all entries in the list to APPROVED status
   await prisma.graduationEntry.updateMany({
     where: { graduationListId: listId },
@@ -450,24 +491,24 @@ export const approveGraduationList = async (
 export const setGraduationListStatus = async (
   listId: string,
   status: GraduationStatus
-): Promise<{ 
-  success: boolean; 
-  message?: string; 
-  invalidEntries?: { 
-    id: string; 
+): Promise<{
+  success: boolean;
+  message?: string;
+  invalidEntries?: {
+    id: string;
     studentId: string;
-    studentName: string; 
-    studentLastName: string; 
-    errors: ValidationErrorDto[] 
-  }[] 
+    studentName: string;
+    studentLastName: string;
+    errors: ValidationErrorDto[]
+  }[]
 }> => {
   // Only allow APPROVED status through this function
   if (status !== 'APPROVED') {
-    return { 
-      success: false, 
-      message: 'Only APPROVED status is supported. Use approveGraduationList instead.' 
+    return {
+      success: false,
+      message: 'Only APPROVED status is supported. Use approveGraduationList instead.'
     };
   }
-  
+
   return approveGraduationList(listId);
 };

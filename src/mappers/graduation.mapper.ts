@@ -1,5 +1,5 @@
 import { GraduationEntry, GraduationList } from '@prisma/client';
-import {GraduationEntryDto, GraduationListDto} from '../dtos/graduation.dto';
+import {GraduationEntryDto, GraduationListDto, CoverLetterDataDto, CoverLetterResponseDto} from '../dtos/graduation.dto';
 
 export const toGraduationEntryDto = (entry: GraduationEntry): GraduationEntryDto => {
   return {
@@ -24,3 +24,31 @@ export const toGraduationListDto = (list: GraduationList & { entries: Graduation
     entries: list.entries.map(toGraduationEntryDto),
   };
 };
+
+export const toCoverLetterDataDto = (entry: GraduationEntry): CoverLetterDataDto => ({
+  studentId: entry.studentId,
+  studentName: entry.studentName,
+  studentLastName: entry.studentLastName,
+  gpa: entry.gpa,
+  graduationDate: entry.graduationDate,
+  department: entry.department,
+  creditsEarned: entry.creditsEarned,
+  status: entry.status,
+  notes: entry.notes || undefined
+});
+
+export const toCoverLetterResponseDto = (entry: GraduationEntry, message: string): CoverLetterResponseDto => ({
+  message,
+  entry: {
+    id: entry.id,
+    studentId: entry.studentId,
+    studentName: entry.studentName,
+    studentLastName: entry.studentLastName,
+    gpa: entry.gpa,
+    graduationDate: entry.graduationDate,
+    department: entry.department,
+    creditsEarned: entry.creditsEarned,
+    status: entry.status,
+    notes: entry.notes || undefined
+  }
+});

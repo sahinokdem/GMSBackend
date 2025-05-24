@@ -72,3 +72,35 @@ export interface UpdateValidationResultDto {
   isValid: boolean;
   errors: ValidationErrorDto[];
 }
+
+export interface CoverLetterDataDto {
+  studentId: string;
+  studentName: string;
+  studentLastName: string;
+  gpa: number;
+  graduationDate: Date;
+  department: string;
+  creditsEarned: number;
+  status: string;
+  notes?: string;
+}
+
+export interface GenerateCoverLetterDto {
+  notes: string;
+}
+
+export interface CoverLetterResponseDto {
+  message: string;
+  entry: {
+    id: string;
+    studentId: string;
+    studentName: string;
+    studentLastName: string;
+    gpa: number;
+    graduationDate: Date;
+    department: string;
+    creditsEarned: number;
+    status: string;
+    notes?: string;
+  };
+}
