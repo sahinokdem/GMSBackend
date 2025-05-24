@@ -46,7 +46,61 @@ export interface CreateGraduationListDto {
 }
 
 export interface ExportOptionsDto {
-  format: 'csv' | 'excel';
+  format: 'csv';
   graduationListId: string;
   includeHeaders?: boolean;
+}
+
+export interface UpdateGraduationEntryDto {
+  studentId?: string;
+  studentName?: string;
+  studentLastName?: string;
+  gpa?: number;
+  graduationDate?: Date | string;
+  department?: string;
+  creditsEarned?: number;
+  status?: GraduationStatus;
+  notes?: string;
+}
+
+export interface ValidationErrorDto {
+  field: string;
+  message: string;
+}
+
+export interface UpdateValidationResultDto {
+  isValid: boolean;
+  errors: ValidationErrorDto[];
+}
+
+export interface CoverLetterDataDto {
+  studentId: string;
+  studentName: string;
+  studentLastName: string;
+  gpa: number;
+  graduationDate: Date;
+  department: string;
+  creditsEarned: number;
+  status: string;
+  notes?: string;
+}
+
+export interface GenerateCoverLetterDto {
+  notes: string;
+}
+
+export interface CoverLetterResponseDto {
+  message: string;
+  entry: {
+    id: string;
+    studentId: string;
+    studentName: string;
+    studentLastName: string;
+    gpa: number;
+    graduationDate: Date;
+    department: string;
+    creditsEarned: number;
+    status: string;
+    notes?: string;
+  };
 }

@@ -1,4 +1,4 @@
-import { PrismaClient, User, Role, AcademicYear } from '@prisma/client';
+import { PrismaClient, User, Role } from '@prisma/client';
 import { RegisterDto } from '../dtos/auth.dto';
 import * as bcrypt from 'bcrypt';
 
@@ -10,18 +10,29 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
   });
 };
 
-export const isUserAllowed = async (email: string, role: Role): Promise<boolean> => {
+export const isUserAllowed = async (email: string, role: Role, studentId?: string): Promise<boolean> => {
   const allowedUser = await prisma.allowedUser.findUnique({
     where: { email },
   });
   
-  return !!allowedUser && allowedUser.role === role;
+  if (!allowedUser || allowedUser.role !== role) {
+    return false;
+  }
+  
+  // If role is STUDENT, validate studentId
+  if (role === Role.STUDENT) {
+    if (!studentId) {
+      return false;
+    }
+    return allowedUser.studentId === studentId;
+  }
+  
+  return true;
 };
 
 export const createUser = async (userData: RegisterDto): Promise<User> => {
-  const { password, studentId, academicYear, ...rest } = userData;
+  const { password, studentId, ...rest } = userData;
   
-  // Check if studentId is provided when role is STUDENT
   if (rest.role === Role.STUDENT && !studentId) {
     throw new Error('Student ID is required for student registration');
   }
@@ -43,7 +54,6 @@ export const createUser = async (userData: RegisterDto): Promise<User> => {
         data: {
           userId: user.id,
           studentId: studentId!,
-          academicYear: academicYear!,
         },
       });
     }
@@ -54,4 +64,16 @@ export const createUser = async (userData: RegisterDto): Promise<User> => {
 
 export const validatePassword = async (user: User, password: string): Promise<boolean> => {
   return bcrypt.compare(password, user.password);
+};
+
+export const bulkCreateAllowedUsers = async (allowedUsers: Array<{email: string, role: Role, studentId?: string}>): Promise<number> => {
+  const results = await prisma.allowedUser.createMany({
+    data: allowedUsers.map(user => ({
+      email: user.email,
+      role: user.role,
+      studentId: user.studentId,
+    })),
+    skipDuplicates: true,
+  });
+  return results.count;
 };
