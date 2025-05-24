@@ -9,8 +9,8 @@ export const register = async (userData: RegisterDto): Promise<UserDto> => {
   const { email, role } = userData;
   
   // Validations
-  if (!email.endsWith('.iyte.edu.tr')) {
-    throw new Error('Only .iyte.edu.tr email addresses are allowed');
+  if (!email.endsWith('iyte.edu.tr')) {
+    throw new Error('Only iyte.edu.tr email addresses are allowed');
   }
   
   const isAllowed = await userService.isUserAllowed(email, role);
