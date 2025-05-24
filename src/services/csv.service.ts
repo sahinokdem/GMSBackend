@@ -5,6 +5,7 @@ import { Role } from '@prisma/client';
 export interface AllowedUserCsvRow {
   email: string;
   role: Role;
+  studentId?: string;
 }
 
 export const parseCsvBuffer = (buffer: Buffer): Promise<AllowedUserCsvRow[]> => {
@@ -26,9 +27,16 @@ export const parseCsvBuffer = (buffer: Buffer): Promise<AllowedUserCsvRow[]> => 
           return;
         }
 
+        // If role is STUDENT, studentId is required
+        if (data.role === 'STUDENT' && !data.studentId) {
+          reject(new Error(`Student ID is required for STUDENT role at email: ${data.email}`));
+          return;
+        }
+
         results.push({
           email: data.email,
           role: data.role,
+          studentId: data.studentId || undefined,
         });
       })
       .on('end', () => {

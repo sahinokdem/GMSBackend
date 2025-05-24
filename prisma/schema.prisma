@@ -34,6 +34,7 @@ model AllowedUser {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   role      Role
+  studentId String?
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 }
@@ -69,7 +70,6 @@ model GraduationEntry {
 model Student {
   id           String       @id @default(uuid()) @db.Uuid
   studentId    String       @unique
-  academicYear AcademicYear
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
@@ -114,11 +114,4 @@ enum ApplicationStatus {
   APPROVED
   REJECTED
   RETURNED_FOR_REVISION
-}
-
-enum AcademicYear {
-  FOURTH_YEAR
-  FIFTH_YEAR
-  SIXTH_YEAR
-  SEVENTH_YEAR
 }
