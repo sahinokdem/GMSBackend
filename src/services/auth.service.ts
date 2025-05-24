@@ -6,16 +6,25 @@ import { toUserDto } from '../mappers/auth.mapper';
 import { User } from '@prisma/client';
 
 export const register = async (userData: RegisterDto): Promise<UserDto> => {
-  const { email, role } = userData;
+  const { email, role, studentId } = userData;
   
   // Validations
   if (!email.endsWith('iyte.edu.tr')) {
     throw new Error('Only iyte.edu.tr email addresses are allowed');
   }
   
-  const isAllowed = await userService.isUserAllowed(email, role);
+  // For STUDENT role, studentId is required
+  if (role === 'STUDENT' && !studentId) {
+    throw new Error('Student ID is required for student registration');
+  }
+  
+  const isAllowed = await userService.isUserAllowed(email, role, studentId);
   if (!isAllowed) {
-    throw new Error('User is not in the allowed list or role does not match');
+    if (role === 'STUDENT') {
+      throw new Error('User is not in the allowed list, role does not match, or student ID does not match');
+    } else {
+      throw new Error('User is not in the allowed list or role does not match');
+    }
   }
   
   const existingUser = await userService.findUserByEmail(email);

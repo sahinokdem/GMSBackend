@@ -51,10 +51,9 @@ const options: swaggerJSDoc.Options = {
               type: 'string', 
               enum: ['STUDENT', 'ADVISOR', 'DEPARTMENT_SECRETARY', 'DEPARTMENT_CHAIR', 'FACULTY_SECRETARY', 'STUDENT_AFFAIRS', 'ADMIN'] 
             },
-            studentId: { type: 'string' },
-            academicYear: { 
-              type: 'string', 
-              enum: ['FOURTH_YEAR', 'FIFTH_YEAR', 'SIXTH_YEAR', 'SEVENTH_YEAR'] 
+            studentId: { 
+              type: 'string',
+              description: 'Required for STUDENT role registration' 
             },
           },
           required: ['email', 'password', 'role'],
@@ -238,6 +237,39 @@ const options: swaggerJSDoc.Options = {
           properties: {
             message: { type: 'string' },
             entry: { $ref: '#/components/schemas/GraduationEntry' },
+          },
+        },
+        AllowedUser: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' },
+            email: { type: 'string', format: 'email' },
+            role: { 
+              type: 'string', 
+              enum: ['STUDENT', 'ADVISOR', 'DEPARTMENT_SECRETARY', 'DEPARTMENT_CHAIR', 'FACULTY_SECRETARY', 'STUDENT_AFFAIRS', 'ADMIN'] 
+            },
+            studentId: { 
+              type: 'string',
+              description: 'Required for STUDENT role' 
+            },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+          },
+          required: ['email', 'role'],
+        },
+        AllowedUserUpload: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            totalProcessed: { type: 'number' },
+            created: { type: 'number' },
+          },
+        },
+        AllowedUserUploadError: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            details: { type: 'string' },
           },
         },
       },
