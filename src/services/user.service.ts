@@ -55,3 +55,14 @@ export const createUser = async (userData: RegisterDto): Promise<User> => {
 export const validatePassword = async (user: User, password: string): Promise<boolean> => {
   return bcrypt.compare(password, user.password);
 };
+
+export const bulkCreateAllowedUsers = async (allowedUsers: Array<{email: string, role: Role}>): Promise<number> => {
+  const results = await prisma.allowedUser.createMany({
+    data: allowedUsers.map(user => ({
+      email: user.email,
+      role: user.role,
+    })),
+    skipDuplicates: true,
+  });
+  return results.count;
+};
