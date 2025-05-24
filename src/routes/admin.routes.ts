@@ -14,6 +14,7 @@ router.use(authorize([Role.ADMIN]));
  * /api/admin/upload-allowed-users:
  *   post:
  *     summary: Upload allowed users from CSV file
+ *     description: Upload allowed users from CSV. CSV must contain email, role, and studentId (required for STUDENT role). Duplicate emails will cause an error.
  *     tags: [Admin]
  *     security:
  *       - BearerAuth: []
@@ -27,7 +28,7 @@ router.use(authorize([Role.ADMIN]));
  *               csvFile:
  *                 type: string
  *                 format: binary
- *                 description: CSV file containing allowed users (email, role)
+ *                 description: CSV file with columns - email, role, studentId (required for STUDENT role)
  *             required:
  *               - csvFile
  *     responses:
@@ -36,25 +37,25 @@ router.use(authorize([Role.ADMIN]));
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                 totalProcessed:
- *                   type: number
- *                 created:
- *                   type: number
+ *               $ref: '#/components/schemas/AllowedUserUpload'
  *       400:
- *         description: Bad request or invalid CSV
+ *         description: Bad request - invalid CSV, missing required fields, duplicate emails, or validation errors
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 error:
- *                   type: string
- *                 details:
- *                   type: string
+ *               $ref: '#/components/schemas/AllowedUserUploadError'
+ *       401:
+ *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Forbidden - Admin access required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post('/upload-allowed-users', uploadCsvMiddleware, uploadAllowedUsers);
 

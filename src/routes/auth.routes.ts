@@ -8,6 +8,7 @@ const router = Router();
  * /api/auth/register:
  *   post:
  *     summary: Register a new user
+ *     description: Register a new user. For STUDENT role, studentId is required and must match the allowed user's studentId.
  *     tags: [Authentication]
  *     requestBody:
  *       required: true
@@ -28,7 +29,7 @@ const router = Router();
  *                 user:
  *                   $ref: '#/components/schemas/User'
  *       400:
- *         description: Bad request
+ *         description: Bad request - missing required fields, invalid data, or mismatched studentId
  *         content:
  *           application/json:
  *             schema:
