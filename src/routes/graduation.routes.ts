@@ -443,7 +443,28 @@ router.post('/approve/:graduationListId', graduationController.approveGraduation
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/CoverLetterData'
+ *               type: object
+ *               properties:
+ *                 studentId:
+ *                   type: string
+ *                 studentName:
+ *                   type: string
+ *                 studentLastName:
+ *                   type: string
+ *                 gpa:
+ *                   type: number
+ *                 graduationDate:
+ *                   type: string
+ *                   format: date
+ *                 department:
+ *                   type: string
+ *                 creditsEarned:
+ *                   type: number
+ *                 status:
+ *                   type: string
+ *                   enum: ['NEW', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED']
+ *                 notes:
+ *                   type: string
  *       404:
  *         description: Graduation entry not found
  *         content:
