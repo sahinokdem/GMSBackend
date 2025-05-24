@@ -128,7 +128,106 @@ router.get('/', graduationController.getAllGraduationLists);
  */
 router.get('/:id', graduationController.getGraduationList);
 
+/**
+ * @swagger
+ * /api/graduation/{id}/cover-letter:
+ *   get:
+ *     summary: Get cover letter data for graduation entry auto-fill
+ *     description: Retrieves graduation entry data that can be used to auto-fill cover letter forms
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Graduation entry ID
+ *     responses:
+ *       200:
+ *         description: Cover letter data retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CoverLetterData'
+ *       404:
+ *         description: Graduation entry not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Unauthorized access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Insufficient permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.get('/:id/cover-letter', graduationController.getCoverLetterData);
+
+/**
+ * @swagger
+ * /api/graduation/{id}/cover-letter:
+ *   post:
+ *     summary: Generate cover letter and complete graduation process
+ *     description: Generates a cover letter for the graduation entry and updates status to COMPLETED. Entry must be APPROVED to proceed.
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Graduation entry ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/GenerateCoverLetterRequest'
+ *     responses:
+ *       200:
+ *         description: Cover letter generated and status updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CoverLetterResponse'
+ *       400:
+ *         description: Bad request - Entry must be APPROVED or validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Graduation entry not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Unauthorized access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Insufficient permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.post('/:id/cover-letter', graduationController.generateCoverLetter);
 
 

@@ -6,37 +6,51 @@ import { Readable } from 'stream';
 import {  
   GraduationEntryDto, 
   ImportValidationErrorDto, 
-  ImportValidationResultDto
+  ImportValidationResultDto,
+  CoverLetterDataDto,
+  CoverLetterResponseDto
 } from '../dtos/graduation.dto';
-import {toGraduationListDto } from '../mappers/graduation.mapper';
+import { toGraduationListDto, toCoverLetterDataDto, toCoverLetterResponseDto } from '../mappers/graduation.mapper';
 
 const prisma = new PrismaClient();
 
-// POST /:id/cover-letter
-export const generateCoverLetter = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { notes } = req.body;
+// GET /:id/cover-letter - Get cover letter data for auto-fill
+export const getCoverLetterAutoFill = async (entryId: string): Promise<CoverLetterDataDto> => {
+  const entry = await prisma.graduationEntry.findUnique({ 
+    where: { id: entryId } 
+  });
 
-  const entry = await prisma.graduationEntry.findUnique({ where: { id } });
-
-  if (!entry || entry.status !== 'APPROVED') {
-    return res.status(400).json({ message: 'Graduation entry must be APPROVED to complete cover letter.' });
+  if (!entry) {
+    throw new Error('Graduation entry not found');
   }
 
-  const updated = await prisma.graduationEntry.update({
-    where: { id },
+  return toCoverLetterDataDto(entry);
+};
+
+// POST /:id/cover-letter - Generate cover letter and update status
+export const generateCoverLetter = async (entryId: string, notes: string): Promise<CoverLetterResponseDto> => {
+  const entry = await prisma.graduationEntry.findUnique({ 
+    where: { id: entryId } 
+  });
+
+  if (!entry) {
+    throw new Error('Graduation entry not found');
+  }
+
+  if (entry.status !== 'APPROVED') {
+    throw new Error('Graduation entry must be APPROVED to generate cover letter');
+  }
+
+  const updatedEntry = await prisma.graduationEntry.update({
+    where: { id: entryId },
     data: {
       notes,
       status: 'COMPLETED'
     }
   });
 
-  return res.json({
-    message: 'Cover letter generated and status updated to COMPLETED.',
-    entry: updated
-  });
+  return toCoverLetterResponseDto(updatedEntry, 'Cover letter generated and status updated to COMPLETED');
 };
-
 
 export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValidationResultDto> => {
   const results: GraduationEntryDto[] = [];
