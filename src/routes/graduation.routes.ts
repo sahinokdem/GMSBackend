@@ -543,7 +543,76 @@ router.get('/:id/cover-letter', graduationController.getCoverLetterData);
  */
 router.post('/:id/cover-letter', graduationController.generateCoverLetter);
 
+/**
+ * @swagger
+ * /api/graduation/graduation-rankings/{id}:
+ *   get:
+ *     summary: Get graduation rankings list
+ *     description: Retrieve all graduation entries ranked by GPA in descending order
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Graduation list ID (currently not used in implementation)
+ *     responses:
+ *       200:
+ *         description: Graduation rankings retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   rank:
+ *                     type: number
+ *                     description: Student's rank based on GPA
+ *                   studentId:
+ *                     type: string
+ *                     description: Student ID
+ *                   studentName:
+ *                     type: string
+ *                     description: Student's first name
+ *                   studentLastName:
+ *                     type: string
+ *                     description: Student's last name
+ *                   gpa:
+ *                     type: number
+ *                     minimum: 0
+ *                     maximum: 4
+ *                     description: Student's GPA
+ *                   department:
+ *                     type: string
+ *                     description: Student's department
+ *                   graduationDate:
+ *                     type: string
+ *                     format: date-time
+ *                     description: Student's graduation date
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Unauthorized access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Insufficient permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.get('/graduation-rankings/:id', graduationController.getGraduationRankings);
-//router.post('/export', graduationController.exportGraduationList);
 
 export default router;
