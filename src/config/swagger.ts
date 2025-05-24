@@ -205,6 +205,41 @@ const options: swaggerJSDoc.Options = {
             },
           },
         },
+        CoverLetterData: {
+          type: 'object',
+          properties: {
+            studentId: { type: 'string' },
+            studentName: { type: 'string' },
+            studentLastName: { type: 'string' },
+            gpa: { type: 'number', minimum: 0, maximum: 4 },
+            graduationDate: { type: 'string', format: 'date-time' },
+            department: { type: 'string' },
+            creditsEarned: { type: 'number', minimum: 0 },
+            status: { 
+              type: 'string', 
+              enum: ['NEW', 'SUBMITTED', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
+            },
+            notes: { type: 'string' },
+          },
+        },
+        GenerateCoverLetterRequest: {
+          type: 'object',
+          properties: {
+            notes: { 
+              type: 'string',
+              description: 'Additional notes for the cover letter',
+              minLength: 1
+            },
+          },
+          required: ['notes'],
+        },
+        CoverLetterResponse: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            entry: { $ref: '#/components/schemas/GraduationEntry' },
+          },
+        },
       },
     },
   },
