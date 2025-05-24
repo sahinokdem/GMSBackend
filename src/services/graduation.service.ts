@@ -486,3 +486,23 @@ export const approveGraduationList = async (
 
   return { success: true };
 };
+export const getRankedGraduationEntries = async () => {
+  const entries = await prisma.graduationEntry.findMany({
+    orderBy: {
+      gpa: 'desc',
+    },
+    select: {
+      studentId: true,
+      studentName: true,
+      studentLastName: true,
+      gpa: true,
+      department: true,
+      graduationDate: true,
+    },
+  });
+
+  return entries.map((entry, index) => ({
+    rank: index + 1,
+    ...entry,
+  }));
+};

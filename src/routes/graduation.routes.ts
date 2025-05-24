@@ -543,5 +543,7 @@ router.get('/:id/cover-letter', graduationController.getCoverLetterData);
  */
 router.post('/:id/cover-letter', graduationController.generateCoverLetter);
 
+router.get('/graduation-rankings/:id', graduationController.getGraduationRankings);
+//router.post('/export', graduationController.exportGraduationList);
 
 export default router;
