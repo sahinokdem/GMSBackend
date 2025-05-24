@@ -9,10 +9,63 @@ const router = Router();
 router.use(authMiddleware);
 router.use(authorize([Role.STUDENT]));
 
-// Submit a graduation application
+/**
+ * @swagger
+ * /api/student/graduation-applications:
+ *   post:
+ *     summary: Submit a graduation application
+ *     tags: [Student - Graduation Applications]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/GraduationApplicationSubmit'
+ *     responses:
+ *       201:
+ *         description: Application submitted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 application:
+ *                   $ref: '#/components/schemas/GraduationApplication'
+ *       400:
+ *         description: Bad request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.post('/', studentGraduationApplicationController.submitApplication);
 
-// Get current student's application details
+/**
+ * @swagger
+ * /api/student/graduation-applications/my-application:
+ *   get:
+ *     summary: Get current student's application details
+ *     tags: [Student - Graduation Applications]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Application details retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/GraduationApplication'
+ *       404:
+ *         description: Application not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.get('/my-application', studentGraduationApplicationController.getApplicationDetails);
 
 export default router;
