@@ -147,7 +147,7 @@ const options: swaggerJSDoc.Options = {
             creditsEarned: { type: 'number', minimum: 0 },
             status: { 
               type: 'string', 
-              enum: ['NEW', 'SUBMITTED', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
+              enum: ['NEW', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
             },
             notes: { type: 'string' },
           },
@@ -217,7 +217,7 @@ const options: swaggerJSDoc.Options = {
             creditsEarned: { type: 'number', minimum: 0 },
             status: { 
               type: 'string', 
-              enum: ['NEW', 'SUBMITTED', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
+              enum: ['NEW', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
             },
             notes: { type: 'string' },
           },
