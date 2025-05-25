@@ -42,6 +42,7 @@ export const submitApplication = async (
       studentName: student.user.firstName || '',
       studentLastName: student.user.lastName || '',
       gpaOverall: applicationData.gpaOverall,
+      totalCredits: applicationData.totalCredits,
       departmentId: applicationData.departmentId,
       departmentName: applicationData.departmentName,
       status: ApplicationStatus.PENDING,

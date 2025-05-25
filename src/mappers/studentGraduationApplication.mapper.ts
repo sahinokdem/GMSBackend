@@ -15,6 +15,7 @@ export const toGraduationApplicationResponseDto = (
     submissionDate: application.submissionDate,
     status: application.status,
     gpaOverall: application.gpaOverall,
+    totalCredits: application.totalCredits,
     departmentName: application.departmentName,
   };
 };

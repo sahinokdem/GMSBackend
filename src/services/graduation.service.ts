@@ -1,4 +1,4 @@
-import { PrismaClient, GraduationStatus } from '@prisma/client';
+import { PrismaClient, GraduationStatus, ApplicationStatus } from '@prisma/client';
 import csvParser from 'csv-parser';
 import { Readable } from 'stream';
 import { createObjectCsvWriter } from 'csv-writer';
@@ -12,9 +12,17 @@ import {
   ValidationErrorDto,
   UpdateValidationResultDto,
   CoverLetterDataDto,
-  CoverLetterResponseDto
+  CoverLetterResponseDto,
+  ApprovedApplicationsListDto,
+  MapToGraduationEntryResponseDto
 } from '../dtos/graduation.dto';
-import {toGraduationListDto, toGraduationEntryDto, toCoverLetterDataDto, toCoverLetterResponseDto } from '../mappers/graduation.mapper';
+import { 
+  toGraduationListDto, 
+  toGraduationEntryDto, 
+  toCoverLetterDataDto, 
+  toCoverLetterResponseDto,
+  toApprovedApplicationDto
+} from '../mappers/graduation.mapper';
 import path from "path";
 import * as fs from "fs";
 
@@ -505,4 +513,89 @@ export const getRankedGraduationEntries = async () => {
     rank: index + 1,
     ...entry,
   }));
+};
+
+export const getApprovedApplications = async (): Promise<ApprovedApplicationsListDto> => {
+  const applications = await prisma.graduationApplication.findMany({
+    where: {
+      status: ApplicationStatus.APPROVED_BY_ADVISOR
+    },
+    orderBy: {
+      submissionDate: 'asc'
+    }
+  });
+
+  return {
+    applications: applications.map(toApprovedApplicationDto),
+    total: applications.length
+  };
+};
+
+export const mapApplicationToGraduationEntry = async (
+  applicationId: string,
+  graduationListId: string
+): Promise<MapToGraduationEntryResponseDto> => {
+  // Verify graduation list exists
+  const graduationList = await prisma.graduationList.findUnique({
+    where: { id: graduationListId }
+  });
+
+  if (!graduationList) {
+    throw new Error('Graduation list not found');
+  }
+
+  // Get application with the provided ID
+  const application = await prisma.graduationApplication.findUnique({
+    where: {
+      id: applicationId,
+      status: ApplicationStatus.APPROVED_BY_ADVISOR
+    }
+  });
+
+  if (!application) {
+    throw new Error('Approved application not found with the provided ID');
+  }
+
+  // Check if application is already mapped to any graduation list
+  const existingEntry = await prisma.graduationEntry.findFirst({
+    where: {
+      studentId: application.studentId
+    }
+  });
+
+  if (existingEntry) {
+    throw new Error(`Student ${application.studentId} is already in a graduation list`);
+  }
+
+  // Create graduation entry
+  const graduationEntry = await prisma.graduationEntry.create({
+    data: {
+      studentId: application.studentId,
+      studentName: application.studentName,
+      studentLastName: application.studentLastName,
+      gpa: application.gpaOverall,
+      graduationDate: new Date(new Date().getFullYear(), 5, 15), // June 15th of current year
+      department: application.departmentName,
+      creditsEarned: application.totalCredits,
+      status: 'UNDER_REVIEW',
+      graduationListId: graduationListId,
+      notes: `Mapped from graduation application ${application.id}`
+    }
+  });
+
+  // Update application status to APPROVED so it won't appear in approved-applications list
+  await prisma.graduationApplication.update({
+    where: {
+      id: applicationId
+    },
+    data: {
+      status: ApplicationStatus.APPROVED
+    }
+  });
+
+  return {
+    message: 'Application successfully mapped to graduation entry',
+    graduationListId: graduationListId,
+    entryId: graduationEntry.id
+  };
 };

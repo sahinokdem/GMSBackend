@@ -62,7 +62,7 @@ model GraduationEntry {
   status          GraduationStatus @default(NEW)
   notes           String?
   createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  updatedAt       DateTime         @default(now())
 
   graduationList   GraduationList @relation(fields: [graduationListId], references: [id], onDelete: Cascade)
   graduationListId String         @db.Uuid
@@ -73,7 +73,7 @@ model Student {
   studentId    String       @unique
   advisorId    String?      @db.Uuid
   createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  updatedAt    DateTime     @default(now())
 
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique @db.Uuid
@@ -91,6 +91,7 @@ model GraduationApplication {
   status          ApplicationStatus @default(PENDING)
   feedback        String?
   gpaOverall      Float
+  totalCredits    Int
   departmentId    String
   departmentName  String
   advisorId       String?           @db.Uuid

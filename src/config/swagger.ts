@@ -89,9 +89,10 @@ const options: swaggerJSDoc.Options = {
             submissionDate: { type: 'string', format: 'date-time' },
             status: { 
               type: 'string', 
-              enum: ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'RETURNED_FOR_REVISION'] 
+              enum: ['PENDING', 'UNDER_REVIEW_BY_ADVISOR', 'APPROVED_BY_ADVISOR', 'UNDER_REVIEW_BY_DEPSEC', 'APPROVED_BY_DEPSEC', 'REJECTED', 'APPROVED', 'RETURNED_FOR_REVISION'] 
             },
             gpaOverall: { type: 'number', minimum: 0, maximum: 4 },
+            totalCredits: { type: 'number', minimum: 0 },
             departmentName: { type: 'string' },
             reviewDate: { type: 'string', format: 'date-time' },
             feedback: { type: 'string' },
@@ -104,10 +105,11 @@ const options: swaggerJSDoc.Options = {
           properties: {
             studentId: { type: 'string' },
             gpaOverall: { type: 'number', minimum: 0, maximum: 4 },
+            totalCredits: { type: 'number', minimum: 0 },
             departmentId: { type: 'string' },
             departmentName: { type: 'string' },
           },
-          required: ['studentId', 'gpaOverall', 'departmentId', 'departmentName'],
+          required: ['studentId', 'gpaOverall', 'totalCredits', 'departmentId', 'departmentName'],
         },
         ApplicationReview: {
           type: 'object',
@@ -115,11 +117,59 @@ const options: swaggerJSDoc.Options = {
             applicationId: { type: 'string', format: 'uuid' },
             status: { 
               type: 'string', 
-              enum: ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'RETURNED_FOR_REVISION'] 
+              enum: ['PENDING', 'UNDER_REVIEW_BY_ADVISOR', 'APPROVED_BY_ADVISOR', 'UNDER_REVIEW_BY_DEPSEC', 'APPROVED_BY_DEPSEC', 'REJECTED', 'APPROVED', 'RETURNED_FOR_REVISION'] 
             },
             feedback: { type: 'string' },
           },
           required: ['applicationId', 'status'],
+        },
+        ApprovedApplication: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', format: 'uuid' },
+            studentId: { type: 'string' },
+            studentName: { type: 'string' },
+            studentLastName: { type: 'string' },
+            submissionDate: { type: 'string', format: 'date-time' },
+            gpaOverall: { type: 'number', minimum: 0, maximum: 4 },
+            totalCredits: { type: 'number', minimum: 0 },
+            departmentName: { type: 'string' },
+          },
+        },
+        MapApplicationToEntryRequest: {
+          type: 'object',
+          properties: {
+            applicationId: { 
+              type: 'string', 
+              format: 'uuid',
+              description: 'ID of the approved application to map'
+            },
+            graduationListId: { 
+              type: 'string', 
+              format: 'uuid',
+              description: 'ID of the graduation list to add the entry to'
+            },
+          },
+          required: ['applicationId', 'graduationListId'],
+        },
+        MapApplicationToEntryResponse: {
+          type: 'object',
+          properties: {
+            message: { 
+              type: 'string',
+              example: 'Application successfully mapped to graduation entry'
+            },
+            graduationListId: { 
+              type: 'string', 
+              format: 'uuid',
+              description: 'ID of the graduation list where entry was added'
+            },
+            entryId: { 
+              type: 'string', 
+              format: 'uuid',
+              description: 'ID of the created graduation entry'
+            },
+          },
         },
         GraduationList: {
           type: 'object',

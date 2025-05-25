@@ -50,7 +50,7 @@ router.get('/pending', graduationApplicationController.getPendingApplications);
  *         required: true
  *         schema:
  *           type: string
- *           enum: [PENDING, UNDER_REVIEW, APPROVED, REJECTED, RETURNED_FOR_REVISION]
+ *           enum: [PENDING, UNDER_REVIEW_BY_ADVISOR, APPROVED_BY_ADVISOR, UNDER_REVIEW_BY_DEPSEC, APPROVED_BY_DEPSEC, REJECTED, APPROVED, RETURNED_FOR_REVISION]
  *     responses:
  *       200:
  *         description: Applications retrieved successfully
