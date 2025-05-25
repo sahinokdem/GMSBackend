@@ -91,7 +91,7 @@ model GraduationApplication {
   status          ApplicationStatus @default(PENDING)
   feedback        String?
   gpaOverall      Float
-  totalCredits    Int?
+  totalCredits    Int
   departmentId    String
   departmentName  String
   advisorId       String?           @db.Uuid

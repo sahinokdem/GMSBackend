@@ -105,7 +105,7 @@ const options: swaggerJSDoc.Options = {
           properties: {
             studentId: { type: 'string' },
             gpaOverall: { type: 'number', minimum: 0, maximum: 4 },
-            totalCredits: { type: 'number', minimum: 0 },
+            totalCredits: { type: 'number', minimum: 1 },
             departmentId: { type: 'string' },
             departmentName: { type: 'string' },
           },
@@ -132,7 +132,7 @@ const options: swaggerJSDoc.Options = {
             studentLastName: { type: 'string' },
             submissionDate: { type: 'string', format: 'date-time' },
             gpaOverall: { type: 'number', minimum: 0, maximum: 4 },
-            totalCredits: { type: 'number', minimum: 0 },
+            totalCredits: { type: 'number', minimum: 1 },
             departmentName: { type: 'string' },
           },
         },

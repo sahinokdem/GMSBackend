@@ -567,6 +567,11 @@ export const mapApplicationToGraduationEntry = async (
     throw new Error(`Student ${application.studentId} is already in a graduation list`);
   }
 
+  // Validate totalCredits exists
+  if (!application.totalCredits || application.totalCredits <= 0) {
+    throw new Error(`Application ${applicationId} has invalid or missing total credits`);
+  }
+
   // Create graduation entry
   const graduationEntry = await prisma.graduationEntry.create({
     data: {
