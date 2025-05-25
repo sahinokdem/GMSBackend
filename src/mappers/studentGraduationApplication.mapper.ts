@@ -27,6 +27,6 @@ export const toGraduationApplicationDetailsDto = (
     reviewDate: application.reviewDate || undefined,
     feedback: application.feedback || undefined,
     advisorId: application.advisorId || undefined,
-    departmentId: application.departmentId
+    departmentId: application.departmentId,
   };
 };
