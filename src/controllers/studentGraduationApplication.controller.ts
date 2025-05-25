@@ -18,6 +18,11 @@ export const submitApplication = async (req: Request, res: Response): Promise<vo
       return;
     }
 
+    if (typeof applicationData.totalCredits !== 'number' || applicationData.totalCredits <= 0) {
+      res.status(400).json({ message: 'Total credits is required and must be a positive number' });
+      return;
+    }
+
     if (!applicationData.departmentId || !applicationData.departmentName) {
       res.status(400).json({ message: 'Department information is required' });
       return;

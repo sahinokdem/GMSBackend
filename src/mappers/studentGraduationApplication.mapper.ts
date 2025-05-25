@@ -15,6 +15,7 @@ export const toGraduationApplicationResponseDto = (
     submissionDate: application.submissionDate,
     status: application.status,
     gpaOverall: application.gpaOverall,
+    totalCredits: application.totalCredits,
     departmentName: application.departmentName,
   };
 };
@@ -27,6 +28,6 @@ export const toGraduationApplicationDetailsDto = (
     reviewDate: application.reviewDate || undefined,
     feedback: application.feedback || undefined,
     advisorId: application.advisorId || undefined,
-    departmentId: application.departmentId
+    departmentId: application.departmentId,
   };
 };

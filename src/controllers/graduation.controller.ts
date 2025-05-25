@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import * as graduationService from '../services/graduation.service';
 import * as fs from 'fs';
-import { GenerateCoverLetterDto } from '../dtos/graduation.dto';
+import { GenerateCoverLetterDto, MapToGraduationEntryDto } from '../dtos/graduation.dto';
 
 export const getCoverLetterData = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -280,5 +280,45 @@ export const getGraduationRankings = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error fetching graduation rankings:', error);
     res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const getApprovedApplications = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const result = await graduationService.getApprovedApplications();
+    
+    res.status(200).json(result);
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(400).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  }
+};
+
+export const mapApplicationToGraduationEntry = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { applicationId, graduationListId }: MapToGraduationEntryDto = req.body;
+
+    if (!applicationId) {
+      res.status(400).json({ message: 'Application ID is required' });
+      return;
+    }
+
+    if (!graduationListId) {
+      res.status(400).json({ message: 'Graduation list ID is required' });
+      return;
+    }
+
+    const result = await graduationService.mapApplicationToGraduationEntry(applicationId, graduationListId);
+    
+    res.status(200).json(result);
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(400).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Internal server error' });
+    }
   }
 };
