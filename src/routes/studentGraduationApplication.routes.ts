@@ -11,9 +11,9 @@ router.use(authorize([Role.STUDENT]));
 
 /**
  * @swagger
- * /api/student/graduation-applications:
+ * /api/student/graduation-applications/submit:
  *   post:
- *     summary: Submit a graduation application
+ *     summary: Submit graduation application
  *     tags: [Student - Graduation Applications]
  *     security:
  *       - BearerAuth: []
@@ -36,13 +36,13 @@ router.use(authorize([Role.STUDENT]));
  *                 application:
  *                   $ref: '#/components/schemas/GraduationApplication'
  *       400:
- *         description: Bad request
+ *         description: Bad request or validation error
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post('/', studentGraduationApplicationController.submitApplication);
+router.post('/submit', studentGraduationApplicationController.submitApplication);
 
 /**
  * @swagger

@@ -104,3 +104,30 @@ export interface CoverLetterResponseDto {
     notes?: string;
   };
 }
+
+export interface ApprovedApplicationDto {
+  id: string;
+  studentId: string;
+  studentName: string;
+  studentLastName: string;
+  submissionDate: Date;
+  gpaOverall: number;
+  totalCredits: number;
+  departmentName: string;
+}
+
+export interface ApprovedApplicationsListDto {
+  applications: ApprovedApplicationDto[];
+  total: number;
+}
+
+export interface MapToGraduationEntryDto {
+  applicationId: string;
+  graduationListId: string;
+}
+
+export interface MapToGraduationEntryResponseDto {
+  message: string;
+  graduationListId: string;
+  entryId: string;
+}

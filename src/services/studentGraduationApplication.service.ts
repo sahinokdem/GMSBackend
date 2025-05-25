@@ -15,7 +15,9 @@ export const submitApplication = async (
 
   const student = await prisma.student.findFirst({
     where: { userId },
-    include: { user: true }
+    include: { 
+      user: true
+    }
   });
   
   if (!student) {
@@ -33,19 +35,19 @@ export const submitApplication = async (
     throw new Error('You already have a submitted graduation application');
   }
 
-  // Create the application
+  // Create the application with advisor ID
   const application = await prisma.graduationApplication.create({
     data: {
       studentId: student.studentId,
       studentName: student.user.firstName || '',
       studentLastName: student.user.lastName || '',
       gpaOverall: applicationData.gpaOverall,
+      totalCredits: applicationData.totalCredits,
       departmentId: applicationData.departmentId,
       departmentName: applicationData.departmentName,
       status: ApplicationStatus.PENDING,
-      student: {
-        connect: { id: student.id }
-      }
+      advisorId: student.advisorId,
+      studentModelId: student.id
     }
   });
 

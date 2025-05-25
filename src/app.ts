@@ -30,6 +30,9 @@ app.use(cookieParser());
 app.use('/api-docs', swaggerAuth, swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
   customSiteTitle: 'GMS API Documentation - Admin Access',
+  swaggerOptions: {
+    url: `${process.env.APP_URL}/api-docs/swagger.json`,
+  },
 }));
 
 // Routes

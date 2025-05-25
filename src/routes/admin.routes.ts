@@ -14,7 +14,7 @@ router.use(authorize([Role.ADMIN]));
  * /api/admin/upload-allowed-users:
  *   post:
  *     summary: Upload allowed users from CSV file
- *     description: Upload allowed users from CSV. CSV must contain email, role, and studentId (required for STUDENT role). Duplicate emails will cause an error.
+ *     description: Upload allowed users from CSV. CSV must contain email, role, studentId (required for STUDENT role), and advisorEmail (required for STUDENT role). Duplicate emails will cause an error.
  *     tags: [Admin]
  *     security:
  *       - BearerAuth: []
@@ -28,7 +28,7 @@ router.use(authorize([Role.ADMIN]));
  *               csvFile:
  *                 type: string
  *                 format: binary
- *                 description: CSV file with columns - email, role, studentId (required for STUDENT role)
+ *                 description: CSV file with columns - email, role, studentId (required for STUDENT role), advisorEmail (required for STUDENT role)
  *             required:
  *               - csvFile
  *     responses:

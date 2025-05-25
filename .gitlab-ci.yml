@@ -34,4 +34,3 @@ deploy:
     - scp -o StrictHostKeyChecking=no -i $SSH_KEY docker-compose.yml $SSH_USER@$MACHINE_IP:/home/$SSH_USER/docker/gms_backend/docker-compose.yml
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SSH_USER@$MACHINE_IP "
       sudo docker-compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml up -d"
-
