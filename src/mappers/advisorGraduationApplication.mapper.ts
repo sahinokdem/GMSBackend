@@ -14,6 +14,7 @@ export const toGraduationApplicationDto = (application: GraduationApplication): 
     departmentName: application.departmentName,
     status: application.status,
     gpaOverall: application.gpaOverall,
+    totalCredits: application.totalCredits,
   };
 };
 

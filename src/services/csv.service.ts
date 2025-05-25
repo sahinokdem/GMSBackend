@@ -6,6 +6,7 @@ export interface AllowedUserCsvRow {
   email: string;
   role: Role;
   studentId?: string;
+  advisorEmail?: string;
 }
 
 export const parseCsvBuffer = (buffer: Buffer): Promise<AllowedUserCsvRow[]> => {
@@ -27,16 +28,23 @@ export const parseCsvBuffer = (buffer: Buffer): Promise<AllowedUserCsvRow[]> => 
           return;
         }
 
-        // If role is STUDENT, studentId is required
-        if (data.role === 'STUDENT' && !data.studentId) {
-          reject(new Error(`Student ID is required for STUDENT role at email: ${data.email}`));
-          return;
+        // If role is STUDENT, studentId and advisorEmail are required
+        if (data.role === 'STUDENT') {
+          if (!data.studentId) {
+            reject(new Error(`Student ID is required for STUDENT role at email: ${data.email}`));
+            return;
+          }
+          if (!data.advisorEmail) {
+            reject(new Error(`Advisor email is required for STUDENT role at email: ${data.email}`));
+            return;
+          }
         }
 
         results.push({
           email: data.email,
           role: data.role,
           studentId: data.studentId || undefined,
+          advisorEmail: data.advisorEmail || undefined,
         });
       })
       .on('end', () => {
