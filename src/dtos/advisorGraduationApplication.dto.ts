@@ -29,3 +29,20 @@ export interface ApplicationListResponseDto {
   applications: GraduationApplicationDto[];
   total: number;
 }
+
+// New DTO for student info updates
+export interface UpdateStudentInfoDto {
+  studentName?: string;
+  studentLastName?: string;
+  gpaOverall?: number;
+  departmentName?: string;
+  reason: string; // Required to document why the change was made
+}
+
+// Adding the missing StudentSearchParamsDto interface
+export interface StudentSearchParamsDto {
+  query?: string;
+  departmentId?: string;
+  page?: number;
+  limit?: number;
+}

@@ -70,6 +70,83 @@ router.get('/status/:status', graduationApplicationController.getApplicationsByS
 
 /**
  * @swagger
+ * /api/advisor/graduation-applications/my-students:
+ *   get:
+ *     summary: Get students assigned to the current advisor
+ *     tags: [Advisor - Graduation Applications]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of assigned students
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 applications:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/GraduationApplication'
+ *                 total:
+ *                   type: number
+ */
+router.get('/my-students', graduationApplicationController.getMyStudents);
+
+/**
+ * @swagger
+ * /api/advisor/graduation-applications/search:
+ *   get:
+ *     summary: Search for students
+ *     tags: [Advisor - Graduation Applications]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         schema:
+ *           type: string
+ *         description: Search query for student id, name, or department
+ *       - in: query
+ *         name: departmentId
+ *         schema:
+ *           type: string
+ *         description: Filter by department ID
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Page number
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Number of items per page
+ *     responses:
+ *       200:
+ *         description: List of students
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 applications:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/GraduationApplication'
+ *                 total:
+ *                   type: number
+ *                 page:
+ *                   type: number
+ *                 limit:
+ *                   type: number
+ */
+router.get('/search', graduationApplicationController.searchStudents);
+
+/**
+ * @swagger
  * /api/advisor/graduation-applications/{id}:
  *   get:
  *     summary: Get application details
@@ -94,6 +171,63 @@ router.get('/status/:status', graduationApplicationController.getApplicationsByS
  *         description: Application not found
  */
 router.get('/:id', graduationApplicationController.getApplicationDetails);
+
+/**
+ * @swagger
+ * /api/advisor/graduation-applications/{id}/update-info:
+ *   patch:
+ *     summary: Update student information
+ *     tags: [Advisor - Graduation Applications]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - reason
+ *             properties:
+ *               studentName:
+ *                 type: string
+ *               studentLastName:
+ *                 type: string
+ *               gpaOverall:
+ *                 type: number
+ *                 format: float
+ *               departmentName:
+ *                 type: string
+ *               reason:
+ *                 type: string
+ *                 description: Reason for making the changes
+ *     responses:
+ *       200:
+ *         description: Student information updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 application:
+ *                   $ref: '#/components/schemas/GraduationApplication'
+ *       400:
+ *         description: Invalid input or validation error
+ *       404:
+ *         description: Application not found
+ *       500:
+ *         description: System error or maintenance
+ */
+router.patch('/:id/update-info', graduationApplicationController.updateStudentInfo);
 
 /**
  * @swagger
