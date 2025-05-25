@@ -18,8 +18,8 @@ export const register = async (userData: RegisterDto): Promise<UserDto> => {
     throw new Error('Student ID is required for student registration');
   }
   
-  const isAllowed = await userService.isUserAllowed(email, role, studentId);
-  if (!isAllowed) {
+  const { allowed, advisorEmail } = await userService.isUserAllowed(email, role, studentId);
+  if (!allowed) {
     if (role === 'STUDENT') {
       throw new Error('User is not in the allowed list, role does not match, or student ID does not match');
     } else {
@@ -32,8 +32,8 @@ export const register = async (userData: RegisterDto): Promise<UserDto> => {
     throw new Error('User already exists');
   }
 
-  // Create user
-  const user = await userService.createUser(userData);
+  // Create user with advisor relationship
+  const user = await userService.createUser({ ...userData, advisorEmail });
 
   return toUserDto(user);
 };

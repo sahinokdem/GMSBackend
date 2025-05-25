@@ -3,6 +3,7 @@ import { ApplicationStatus } from '@prisma/client';
 export interface GraduationApplicationSubmitDto {
   studentId: string;
   gpaOverall: number;
+  totalCredits: number;
   departmentId: string;
   departmentName: string;
 }
@@ -15,6 +16,7 @@ export interface GraduationApplicationResponseDto {
   submissionDate: Date;
   status: ApplicationStatus;
   gpaOverall: number;
+  totalCredits: number;
   departmentName: string;
 }
 
