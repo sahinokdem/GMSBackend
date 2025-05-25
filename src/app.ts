@@ -17,10 +17,6 @@ const app: Application = express();
 
 // Middleware
 app.use(helmet());
-app.use(cors({
-  origin: process.env.CORS_ORIGIN,
-  credentials: true,
-}));
 app.use(express.json());
 app.use(cookieParser());
 
@@ -35,7 +31,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/graduation', graduationRoutes);
 app.use('/api/advisor/graduation-applications', advisorGraduationApplicationRoutes);
 app.use('/api/student/graduation-applications', studentGraduationApplicationRoutes);
-app.use('/api/graduation', graduationStatusRoutes);
+app.use('/api/student/graduation-status', graduationStatusRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Error handling

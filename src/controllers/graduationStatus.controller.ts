@@ -1,27 +1,25 @@
 import { Request, Response } from 'express';
-import { GraduationStatusService } from '../services/graduationStatus.service';
+import * as graduationStatusService from '../services/graduationStatus.service';
 
-export class GraduationStatusController {
-  private graduationStatusService: GraduationStatusService;
+export const getStatus = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { studentId } = req.params;
+    if (!studentId) {
+      res.status(400).json({ message: 'Student ID is required' });
+      return;
+    }
 
-  constructor() {
-    this.graduationStatusService = new GraduationStatusService();
-  }
-
-  async getStatus(req: Request, res: Response) {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ message: 'Unauthorized' });
+    const status = await graduationStatusService.getStudentGraduationStatus(studentId);
+    res.status(200).json(status);
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === 'No graduation application found') {
+        res.status(404).json({ message: error.message });
+      } else {
+        res.status(400).json({ message: error.message });
       }
-      const studentId = req.user.studentId;
-      const status = await this.graduationStatusService.getStudentGraduationStatus(studentId);
-      res.json(status);
-    } catch (error) {
-      res.status(500).json({
-        message: error instanceof Error ? error.message : 'An unknown error occurred',
-        errorCode: 'GRADUATION_STATUS_ERROR',
-        timestamp: new Date(),
-      });
+    } else {
+      res.status(500).json({ message: 'Internal server error' });
     }
   }
-} 
+}; 
