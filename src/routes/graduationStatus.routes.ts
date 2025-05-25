@@ -9,7 +9,7 @@ const router = Router();
  * @swagger
  * /api/student/graduation-status:
  *   get:
- *     summary: Get student's graduation application status
+ *     summary: Get student's graduation list entry status
  *     tags: [Student - Graduation Status]
  *     security:
  *       - BearerAuth: []
@@ -19,45 +19,7 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                   format: uuid
- *                 status:
- *                   type: string
- *                   enum: [PENDING, UNDER_REVIEW, APPROVED, REJECTED, RETURNED_FOR_REVISION]
- *                 submissionDate:
- *                   type: string
- *                   format: date-time
- *                 reviewDate:
- *                   type: string
- *                   format: date-time
- *                   nullable: true
- *                 feedback:
- *                   type: string
- *                   nullable: true
- *                 departmentName:
- *                   type: string
- *                 lastUpdated:
- *                   type: string
- *                   format: date-time
- *                 pendingTasks:
- *                   type: array
- *                   items:
- *                     type: string
- *                   nullable: true
- *                 departmentContactInfo:
- *                   type: object
- *                   properties:
- *                     email:
- *                       type: string
- *                     phone:
- *                       type: string
- *                       nullable: true
- *                     office:
- *                       type: string
- *                       nullable: true
+ *               $ref: '#/components/schemas/GraduationStatusResponse'
  *       401:
  *         description: Unauthorized - User not authenticated
  *         content:
@@ -71,13 +33,7 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/Error'
  *       404:
- *         description: No graduation application found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
+ *         description: No graduation entry found
  *         content:
  *           application/json:
  *             schema:
