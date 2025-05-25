@@ -9,9 +9,11 @@ import graduationRoutes from './routes/graduation.routes';
 import advisorGraduationApplicationRoutes from './routes/advisorGraduationApplication.routes';
 import studentGraduationApplicationRoutes from './routes/studentGraduationApplication.routes';
 import graduationStatusRoutes from './routes/graduationStatus.routes';
+import applicationStatusRoutes from './routes/applicationStatus.routes';
 import adminRoutes from "./routes/admin.routes";
 import { errorMiddleware } from './middleware/error.middleware';
 import { swaggerAuth } from './middleware/swagger-auth.middleware';
+
 
 const app: Application = express();
 
@@ -40,6 +42,7 @@ app.use('/api/advisor/graduation-applications', advisorGraduationApplicationRout
 app.use('/api/student/graduation-applications', studentGraduationApplicationRoutes);
 app.use('/api/student/graduation-status', graduationStatusRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/student/application-status', applicationStatusRoutes);
 
 // Error handling
 app.use(errorMiddleware);

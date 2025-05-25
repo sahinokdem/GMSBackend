@@ -1,19 +1,18 @@
-import { ApplicationStatus } from '@prisma/client';
+import { GraduationStatus } from '@prisma/client';
 
 export interface GraduationStatusResponseDto {
   id: string;
-  status: ApplicationStatus;
-  submissionDate: Date;
-  reviewDate?: Date;
-  feedback?: string;
-  departmentName: string;
+  status: GraduationStatus;
+  studentName: string;
+  studentLastName: string;
+  gpa: number;
+  graduationDate: Date;
+  department: string;
+  creditsEarned: number;
+  notes?: string;
+  listName: string;
   lastUpdated: Date;
   pendingTasks?: string[];
-  departmentContactInfo?: {
-    email: string;
-    phone?: string;
-    office?: string;
-  };
 }
 
 export interface GraduationStatusErrorDto {
