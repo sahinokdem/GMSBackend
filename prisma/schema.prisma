@@ -61,11 +61,46 @@ model GraduationEntry {
   creditsEarned   Int
   status          GraduationStatus @default(NEW)
   notes           String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @default(now())
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
 
   graduationList   GraduationList @relation(fields: [graduationListId], references: [id], onDelete: Cascade)
   graduationListId String         @db.Uuid
+  
+  // Cover letter relation
+  coverLetter      CoverLetter?
+}
+
+model CoverLetter {
+  id                String            @id @default(uuid()) @db.Uuid
+  stage             CoverLetterStage  @default(GENERATED)
+  
+  // Department Chair signing
+  departmentChairSigned    Boolean   @default(false)
+  departmentChairSignedBy  String?   @db.Uuid
+  departmentChairSignedAt  DateTime?
+  
+  // Faculty Secretary signing
+  facultySecretary         Boolean   @default(false)
+  facultySecretarySignedBy String?   @db.Uuid
+  facultySecretarySignedAt DateTime?
+  
+  // Student Affairs signing
+  studentAffairsSigned     Boolean   @default(false)
+  studentAffairsSignedBy   String?   @db.Uuid
+  studentAffairsSignedAt   DateTime?
+  
+  // Overall completion status
+  isFullySigned   Boolean   @default(false)
+  completedAt     DateTime?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relation to graduation entry
+  graduationEntry   GraduationEntry @relation(fields: [graduationEntryId], references: [id], onDelete: Cascade)
+  graduationEntryId String          @unique @db.Uuid
 }
 
 model Student {
@@ -109,6 +144,14 @@ enum GraduationStatus {
   APPROVED
   REJECTED
   COMPLETED
+}
+
+enum CoverLetterStage {
+  GENERATED
+  PENDING_DEPARTMENT_CHAIR
+  PENDING_FACULTY_SECRETARY
+  PENDING_STUDENT_AFFAIRS
+  FULLY_SIGNED
 }
 
 enum ApplicationStatus {

@@ -31,7 +31,8 @@ const prisma = new PrismaClient();
 // GET /:id/cover-letter - Get cover letter data for auto-fill
 export const getCoverLetterAutoFill = async (entryId: string): Promise<CoverLetterDataDto> => {
   const entry = await prisma.graduationEntry.findUnique({
-    where: { id: entryId }
+    where: { id: entryId },
+    include: { coverLetter: true }
   });
 
   if (!entry) {
@@ -44,7 +45,8 @@ export const getCoverLetterAutoFill = async (entryId: string): Promise<CoverLett
 // POST /:id/cover-letter - Generate cover letter and update status
 export const generateCoverLetter = async (entryId: string, notes: string): Promise<CoverLetterResponseDto> => {
   const entry = await prisma.graduationEntry.findUnique({
-    where: { id: entryId }
+    where: { id: entryId },
+    include: { coverLetter: true }
   });
 
   if (!entry) {
@@ -55,15 +57,61 @@ export const generateCoverLetter = async (entryId: string, notes: string): Promi
     throw new Error('Graduation entry must be APPROVED to generate cover letter');
   }
 
+  // Check if cover letter is already fully signed
+  if (entry.coverLetter?.isFullySigned) {
+    throw new Error('Cover letter has already been fully signed');
+  }
+
+  // Update graduation entry notes and status
   const updatedEntry = await prisma.graduationEntry.update({
     where: { id: entryId },
     data: {
       notes,
-      status: 'COMPLETED'
-    }
+      status: 'COMPLETED',
+    },
+    include: { coverLetter: true }
   });
 
-  return toCoverLetterResponseDto(updatedEntry, 'Cover letter generated and status updated to COMPLETED');
+  // Create or update cover letter record
+  const coverLetterData = {
+    stage: 'PENDING_DEPARTMENT_CHAIR' as const,
+    departmentChairSigned: false,
+    departmentChairSignedBy: null,
+    departmentChairSignedAt: null,
+    facultySecretary: false,
+    facultySecretarySignedBy: null,
+    facultySecretarySignedAt: null,
+    studentAffairsSigned: false,
+    studentAffairsSignedBy: null,
+    studentAffairsSignedAt: null,
+    isFullySigned: false,
+    completedAt: null,
+  };
+
+  let coverLetter;
+  if (entry.coverLetter) {
+    // Update existing cover letter
+    coverLetter = await prisma.coverLetter.update({
+      where: { id: entry.coverLetter.id },
+      data: coverLetterData
+    });
+  } else {
+    // Create new cover letter
+    coverLetter = await prisma.coverLetter.create({
+      data: {
+        ...coverLetterData,
+        graduationEntryId: entryId,
+      }
+    });
+  }
+
+  // Get the updated entry with cover letter
+  const finalEntry = await prisma.graduationEntry.findUnique({
+    where: { id: entryId },
+    include: { coverLetter: true }
+  });
+
+  return toCoverLetterResponseDto(finalEntry!, 'Cover letter generated and sent to Department Chair for signing');
 };
 
 export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValidationResultDto> => {

@@ -11,6 +11,8 @@ import studentGraduationApplicationRoutes from './routes/studentGraduationApplic
 import graduationStatusRoutes from './routes/graduationStatus.routes';
 import applicationStatusRoutes from './routes/applicationStatus.routes';
 import adminRoutes from "./routes/admin.routes";
+import departmentChairRoutes from './routes/departmentChair.routes';
+import facultySecretaryRoutes from './routes/facultySecretary.routes';
 import { errorMiddleware } from './middleware/error.middleware';
 import { swaggerAuth } from './middleware/swagger-auth.middleware';
 import studentAffairsRoutes from './routes/studentAffairs.routes';
@@ -45,6 +47,8 @@ app.use('/api/student/graduation-status', graduationStatusRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/student-affairs', studentAffairsRoutes)
 app.use('/api/student/application-status', applicationStatusRoutes);
+app.use('/api/department-chair', departmentChairRoutes);
+app.use('/api/faculty-secretary', facultySecretaryRoutes);
 
 // Error handling
 app.use(errorMiddleware);
