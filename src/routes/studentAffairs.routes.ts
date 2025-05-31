@@ -53,7 +53,7 @@ router.patch(
  *     summary: Get all cover letters pending student affairs signature from faculty secretaries
  *     tags: [Student Affairs]
  *     security:
- *       - bearerAuth: []
+ *       - BearerAuth: []
  *     parameters:
  *       - in: query
  *         name: department
@@ -92,7 +92,7 @@ router.get('/cover-letters',
  *     summary: Get a specific cover letter by ID for student affairs review
  *     tags: [Student Affairs]
  *     security:
- *       - bearerAuth: []
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -130,7 +130,7 @@ router.get('/cover-letters/:id',
  *     summary: Sign a cover letter as student affairs - final signature
  *     tags: [Student Affairs]
  *     security:
- *       - bearerAuth: []
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

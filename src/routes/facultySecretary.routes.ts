@@ -18,7 +18,7 @@ router.use(authorize([Role.FACULTY_SECRETARY]));
  *     summary: Get all cover letters pending faculty secretary signature from department chairs
  *     tags: [Faculty Secretary]
  *     security:
- *       - bearerAuth: []
+ *       - BearerAuth: []
  *     parameters:
  *       - in: query
  *         name: department
@@ -57,7 +57,7 @@ router.get('/cover-letters',
  *     summary: Get a specific cover letter by ID for faculty secretary review
  *     tags: [Faculty Secretary]
  *     security:
- *       - bearerAuth: []
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -95,7 +95,7 @@ router.get('/cover-letters/:id',
  *     summary: Sign a cover letter as faculty secretary and forward to student affairs
  *     tags: [Faculty Secretary]
  *     security:
- *       - bearerAuth: []
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
