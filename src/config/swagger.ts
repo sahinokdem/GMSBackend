@@ -269,6 +269,27 @@ const options: swaggerJSDoc.Options = {
               enum: ['NEW', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
             },
             notes: { type: 'string' },
+            coverLetter: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', format: 'uuid' },
+                stage: {
+                  type: 'string',
+                  enum: ['GENERATED', 'PENDING_DEPARTMENT_CHAIR', 'PENDING_FACULTY_SECRETARY', 'PENDING_STUDENT_AFFAIRS', 'FULLY_SIGNED']
+                },
+                departmentChairSigned: { type: 'boolean' },
+                departmentChairSignedBy: { type: 'string', format: 'uuid' },
+                departmentChairSignedAt: { type: 'string', format: 'date-time' },
+                facultySecretary: { type: 'boolean' },
+                facultySecretarySignedBy: { type: 'string', format: 'uuid' },
+                facultySecretarySignedAt: { type: 'string', format: 'date-time' },
+                studentAffairsSigned: { type: 'boolean' },
+                studentAffairsSignedBy: { type: 'string', format: 'uuid' },
+                studentAffairsSignedAt: { type: 'string', format: 'date-time' },
+                isFullySigned: { type: 'boolean' },
+                completedAt: { type: 'string', format: 'date-time' },
+              },
+            },
           },
         },
         GenerateCoverLetterRequest: {
@@ -321,6 +342,135 @@ const options: swaggerJSDoc.Options = {
             error: { type: 'string' },
             details: { type: 'string' },
           },
+        },
+        CoverLetter: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', format: 'uuid' },
+            studentId: { type: 'string' },
+            studentName: { type: 'string' },
+            studentLastName: { type: 'string' },
+            gpa: { type: 'number', minimum: 0, maximum: 4 },
+            graduationDate: { type: 'string', format: 'date-time' },
+            department: { type: 'string' },
+            creditsEarned: { type: 'number', minimum: 0 },
+            status: { 
+              type: 'string', 
+              enum: ['NEW', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
+            },
+            notes: { type: 'string' },
+            
+            // Cover letter data from separate table
+            coverLetter: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', format: 'uuid' },
+                stage: {
+                  type: 'string',
+                  enum: ['GENERATED', 'PENDING_DEPARTMENT_CHAIR', 'PENDING_FACULTY_SECRETARY', 'PENDING_STUDENT_AFFAIRS', 'FULLY_SIGNED']
+                },
+                departmentChairSigned: { type: 'boolean' },
+                departmentChairSignedBy: { type: 'string', format: 'uuid' },
+                departmentChairSignedAt: { type: 'string', format: 'date-time' },
+                facultySecretary: { type: 'boolean' },
+                facultySecretarySignedBy: { type: 'string', format: 'uuid' },
+                facultySecretarySignedAt: { type: 'string', format: 'date-time' },
+                studentAffairsSigned: { type: 'boolean' },
+                studentAffairsSignedBy: { type: 'string', format: 'uuid' },
+                studentAffairsSignedAt: { type: 'string', format: 'date-time' },
+                isFullySigned: { type: 'boolean' },
+                completedAt: { type: 'string', format: 'date-time' },
+              },
+              required: ['departmentChairSigned', 'facultySecretary', 'studentAffairsSigned', 'isFullySigned'],
+            },
+          },
+          required: ['id', 'studentId', 'studentName', 'studentLastName', 'gpa', 'graduationDate', 'department', 'creditsEarned', 'status'],
+        },
+        SignCoverLetterResponse: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            entry: { $ref: '#/components/schemas/CoverLetter' },
+          },
+          required: ['message', 'entry'],
+        },
+        FacultyCoverLetter: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', format: 'uuid' },
+            studentId: { type: 'string' },
+            studentName: { type: 'string' },
+            studentLastName: { type: 'string' },
+            gpa: { type: 'number', minimum: 0, maximum: 4 },
+            graduationDate: { type: 'string', format: 'date-time' },
+            department: { type: 'string' },
+            creditsEarned: { type: 'number', minimum: 0 },
+            status: { 
+              type: 'string', 
+              enum: ['NEW', 'UNDER_REVIEW', 'PENDING_ISSUES', 'APPROVED', 'REJECTED', 'COMPLETED'] 
+            },
+            notes: { type: 'string' },
+            
+            // Cover letter data from separate table
+            coverLetter: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', format: 'uuid' },
+                stage: {
+                  type: 'string',
+                  enum: ['GENERATED', 'PENDING_DEPARTMENT_CHAIR', 'PENDING_FACULTY_SECRETARY', 'PENDING_STUDENT_AFFAIRS', 'FULLY_SIGNED']
+                },
+                departmentChairSigned: { type: 'boolean' },
+                departmentChairSignedBy: { type: 'string', format: 'uuid' },
+                departmentChairSignedAt: { type: 'string', format: 'date-time' },
+                facultySecretary: { type: 'boolean' },
+                facultySecretarySignedBy: { type: 'string', format: 'uuid' },
+                facultySecretarySignedAt: { type: 'string', format: 'date-time' },
+                studentAffairsSigned: { type: 'boolean' },
+                studentAffairsSignedBy: { type: 'string', format: 'uuid' },
+                studentAffairsSignedAt: { type: 'string', format: 'date-time' },
+                isFullySigned: { type: 'boolean' },
+                completedAt: { type: 'string', format: 'date-time' },
+              },
+              required: ['departmentChairSigned', 'facultySecretary', 'studentAffairsSigned', 'isFullySigned'],
+            },
+          },
+          required: ['id', 'studentId', 'studentName', 'studentLastName', 'gpa', 'graduationDate', 'department', 'creditsEarned', 'status'],
+        },
+        StudentAffairsCoverLetter: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', format: 'uuid' },
+            studentId: { type: 'string' },
+            studentName: { type: 'string' },
+            studentLastName: { type: 'string' },
+            gpa: { type: 'number', minimum: 0, maximum: 4 },
+            graduationDate: { type: 'string', format: 'date-time' },
+            department: { type: 'string' },
+            creditsEarned: { type: 'number', minimum: 0 },
+            
+            // Cover letter data from separate table
+            coverLetter: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', format: 'uuid' },
+                stage: {
+                  type: 'string',
+                  enum: ['GENERATED', 'PENDING_DEPARTMENT_CHAIR', 'PENDING_FACULTY_SECRETARY', 'PENDING_STUDENT_AFFAIRS', 'FULLY_SIGNED']
+                },
+                departmentChairSigned: { type: 'boolean' },
+                departmentChairSignedAt: { type: 'string', format: 'date-time', nullable: true },
+                facultySecretary: { type: 'boolean' },
+                facultySecretarySignedAt: { type: 'string', format: 'date-time', nullable: true },
+                studentAffairsSigned: { type: 'boolean' },
+                studentAffairsSignedAt: { type: 'string', format: 'date-time', nullable: true },
+                isFullySigned: { type: 'boolean' },
+                completedAt: { type: 'string', format: 'date-time', nullable: true },
+              },
+              required: ['departmentChairSigned', 'facultySecretary', 'studentAffairsSigned', 'isFullySigned'],
+            },
+          },
+          required: ['id', 'studentId', 'studentName', 'studentLastName', 'gpa', 'graduationDate', 'department', 'creditsEarned'],
         },
       },
     },
