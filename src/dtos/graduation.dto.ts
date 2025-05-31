@@ -1,4 +1,30 @@
-import { GraduationStatus } from '@prisma/client';
+import { GraduationStatus, CoverLetterStage } from '@prisma/client';
+
+export interface CoverLetterDto {
+  id?: string;
+  stage?: CoverLetterStage;
+  
+  // Department Chair signing
+  departmentChairSigned?: boolean;
+  departmentChairSignedBy?: string;
+  departmentChairSignedAt?: Date;
+  
+  // Faculty Secretary signing
+  facultySecretary?: boolean;
+  facultySecretarySignedBy?: string;
+  facultySecretarySignedAt?: Date;
+  
+  // Student Affairs signing
+  studentAffairsSigned?: boolean;
+  studentAffairsSignedBy?: string;
+  studentAffairsSignedAt?: Date;
+  
+  // Overall completion status
+  isFullySigned?: boolean;
+  completedAt?: Date;
+  
+  graduationEntryId?: string;
+}
 
 export interface GraduationEntryDto {
   id?: string;
@@ -11,6 +37,9 @@ export interface GraduationEntryDto {
   creditsEarned: number;
   status?: GraduationStatus;
   notes?: string;
+  
+  // Cover letter relation
+  coverLetter?: CoverLetterDto;
 }
 
 export interface GraduationListDto {
@@ -83,6 +112,9 @@ export interface CoverLetterDataDto {
   creditsEarned: number;
   status: string;
   notes?: string;
+  
+  // Cover letter data
+  coverLetter?: CoverLetterDto;
 }
 
 export interface GenerateCoverLetterDto {
@@ -102,6 +134,9 @@ export interface CoverLetterResponseDto {
     creditsEarned: number;
     status: string;
     notes?: string;
+    
+    // Cover letter data
+    coverLetter?: CoverLetterDto;
   };
 }
 
