@@ -5,45 +5,42 @@ import {
   GraduationApplicationDetailsDto
 } from '../dtos/studentGraduationApplication.dto';
 import { toGraduationApplicationResponseDto, toGraduationApplicationDetailsDto } from '../mappers/studentGraduationApplication.mapper';
+import { fetchStudentData } from '../services/pythonIntegration.service';
 
 const prisma = new PrismaClient();
 
 export const submitApplication = async (
   applicationData: GraduationApplicationSubmitDto,
-  userId: string
+  userId: string,
+  transcriptBuffer: Buffer
 ): Promise<GraduationApplicationResponseDto> => {
+  if (!userId) throw new Error('Unauthorized');
 
   const student = await prisma.student.findFirst({
     where: { userId },
-    include: { 
-      user: true
-    }
-  });
-  
-  if (!student) {
-    throw new Error('Student profile not found');
-  }
-
-  // Check if student already has an application
-  const existingApplication = await prisma.graduationApplication.findFirst({
-    where: {
-      studentModelId: student.id
-    }
+    include: { user: true }
   });
 
-  if (existingApplication) {
-    throw new Error('You already have a submitted graduation application');
-  }
+  if (!student) throw new Error('Student profile not found');
 
-  // Create the application with advisor ID
+  const { gpaOverall, totalCredits, missingCourses } = await fetchStudentData(userId, transcriptBuffer);
+
+  const existing = await prisma.graduationApplication.findFirst({
+    where: { studentModelId: student.id }
+  });
+
+  if (existing) throw new Error('You already have a submitted graduation application');
+
   const application = await prisma.graduationApplication.create({
     data: {
       studentId: student.studentId,
       studentName: student.user.firstName || '',
       studentLastName: student.user.lastName || '',
-      gpaOverall: applicationData.gpaOverall,
-      totalCredits: applicationData.totalCredits,
-      departmentId: applicationData.departmentId,
+      gpaOverall,
+      totalCredits,
+      missingCourses0: missingCourses[0] || null,
+      missingCourses1: missingCourses[1] || null,
+      missingCourses2: missingCourses[2] || null,
       departmentName: applicationData.departmentName,
       status: ApplicationStatus.PENDING,
       advisorId: student.advisorId,
@@ -54,7 +51,8 @@ export const submitApplication = async (
   return toGraduationApplicationResponseDto(application);
 };
 
-export const getApplicationDetails = async (
+
+export const getGraduationApplicationDetails = async (
   userId: string
 ): Promise<GraduationApplicationDetailsDto> => {
   const student = await prisma.student.findFirst({
