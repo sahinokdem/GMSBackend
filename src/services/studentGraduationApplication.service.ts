@@ -23,7 +23,7 @@ export const submitApplication = async (
 
   if (!student) throw new Error('Student profile not found');
 
-  const { gpaOverall, totalCredits, missingCourses } = await fetchStudentData(userId, transcriptBuffer);
+  const { gpaOverall, totalCredits, missingCourses } = await fetchStudentData(transcriptBuffer);
 
   const existing = await prisma.graduationApplication.findFirst({
     where: { studentModelId: student.id }

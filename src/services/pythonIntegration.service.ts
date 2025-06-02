@@ -1,8 +1,8 @@
 import { spawn } from 'child_process';
 
-export const fetchStudentData = async (studentId: string, pdfBuffer: Buffer): Promise<{ gpaOverall: number; totalCredits: number; missingCourses: string[] }> => {
+export const fetchStudentData = async (pdfBuffer: Buffer): Promise<{ gpaOverall: number; totalCredits: number; missingCourses: string[] }> => {
   return new Promise((resolve, reject) => {
-    const pythonProcess = spawn('python3', ['./scripts/student_data.py', studentId]);
+    const pythonProcess = spawn('python3', ['./scripts/student_data.py']);
 
     let data = '';
     pythonProcess.stdout.on('data', (chunk) => {
