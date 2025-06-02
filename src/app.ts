@@ -30,6 +30,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Swagger documentation (protected with basic auth - ADMIN only)
+/*
 app.use('/api-docs', swaggerAuth, swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
   customSiteTitle: 'GMS API Documentation - Admin Access',
@@ -37,6 +38,10 @@ app.use('/api-docs', swaggerAuth, swaggerUi.serve, swaggerUi.setup(swaggerSpec, 
     url: `${process.env.APP_URL}/api-docs/swagger.json`,
   },
 }));
+*/
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -45,7 +50,7 @@ app.use('/api/advisor/graduation-applications', advisorGraduationApplicationRout
 app.use('/api/student/graduation-applications', studentGraduationApplicationRoutes);
 app.use('/api/student/graduation-status', graduationStatusRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/student-affairs', studentAffairsRoutes)
+app.use('/api/student-affairs', studentAffairsRoutes);
 app.use('/api/student/application-status', applicationStatusRoutes);
 app.use('/api/department-chair', departmentChairRoutes);
 app.use('/api/faculty-secretary', facultySecretaryRoutes);

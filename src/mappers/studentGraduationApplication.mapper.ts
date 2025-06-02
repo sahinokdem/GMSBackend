@@ -16,6 +16,11 @@ export const toGraduationApplicationResponseDto = (
     status: application.status,
     gpaOverall: application.gpaOverall,
     totalCredits: application.totalCredits,
+    missingCourses: [
+      application.missingCourses0,
+      application.missingCourses1,
+      application.missingCourses2,
+    ].filter((course) => course !== null) as string[], // Filter out null values
     departmentName: application.departmentName,
   };
 };
@@ -28,6 +33,24 @@ export const toGraduationApplicationDetailsDto = (
     reviewDate: application.reviewDate || undefined,
     feedback: application.feedback || undefined,
     advisorId: application.advisorId || undefined,
-    departmentId: application.departmentId,
+  };
+};
+
+export const fromGraduationApplicationDto = (
+  dto: GraduationApplicationResponseDto
+): Partial<GraduationApplication> => {
+  return {
+    id: dto.id,
+    studentId: dto.studentId,
+    studentName: dto.studentName,
+    studentLastName: dto.studentLastName,
+    submissionDate: dto.submissionDate,
+    status: dto.status,
+    gpaOverall: dto.gpaOverall,
+    totalCredits: dto.totalCredits,
+    departmentName: dto.departmentName,
+    missingCourses0: dto.missingCourses[0] || null,
+    missingCourses1: dto.missingCourses[1] || null,
+    missingCourses2: dto.missingCourses[2] || null,
   };
 };
