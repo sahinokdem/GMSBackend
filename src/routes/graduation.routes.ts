@@ -718,4 +718,46 @@ router.get('/approved-applications', graduationController.getApprovedApplication
  */
 router.post('/map-application-to-graduation-entry', graduationController.mapApplicationToGraduationEntry);
 
+
+/**
+ * @swagger
+ * /api/graduation/upload-curriculum:
+ *   post:
+ *     summary: Upload curriculum data
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *             required:
+ *               - file
+ *     responses:
+ *       200:
+ *         description: Curriculum processed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 curriculumCourses:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *       400:
+ *         description: Missing file or invalid data
+ *       500:
+ *         description: Internal server error
+ */
+router.post('/upload-curriculum', upload.single('file'), graduationController.uploadCurriculum);
+
 export default router;

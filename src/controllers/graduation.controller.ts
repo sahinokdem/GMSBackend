@@ -3,6 +3,59 @@ import * as graduationService from '../services/graduation.service';
 import * as fs from 'fs';
 import { GenerateCoverLetterDto, MapToGraduationEntryDto } from '../dtos/graduation.dto';
 
+export const uploadCurriculum = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const fileBuffer = req.file?.buffer;
+
+    if (!fileBuffer) {
+      res.status(400).json({ message: 'Curriculum file is required' });
+      return;
+    }
+
+    // Validate file size (e.g., max 10MB)
+    if (fileBuffer.length > 10 * 1024 * 1024) {
+      res.status(400).json({ message: 'File too large. Maximum size is 10MB.' });
+      return;
+    }
+
+    const { curriculumCourses } = await graduationService.fetchCurriculumDataService(fileBuffer);
+
+    if (!curriculumCourses || curriculumCourses.length === 0) {
+      res.status(400).json({ message: 'No courses found in the curriculum' });
+      return;
+    }
+
+    res.status(200).json({
+      message: 'Curriculum processed successfully',
+      curriculumCourses,
+    });
+
+  } catch (error) {
+    console.error('Upload curriculum error:', error);
+    
+    // More specific error handling
+    let statusCode = 500;
+    let message = 'Internal server error';
+
+    if (error instanceof Error) {
+      if (error.message.includes('timeout')) {
+        statusCode = 408;
+        message = 'Request timeout - PDF processing took too long';
+      } else if (error.message.includes('Failed to start Python process')) {
+        statusCode = 500;
+        message = 'Service temporarily unavailable';
+      } else if (error.message.includes('Invalid response format')) {
+        statusCode = 422;
+        message = 'Unable to process PDF content';
+      } else {
+        message = error.message;
+      }
+    }
+
+    res.status(statusCode).json({ message });
+  }
+};
+
 export const getCoverLetterData = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
