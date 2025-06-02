@@ -1,48 +1,27 @@
 import { Request, Response } from 'express';
-import * as studentGraduationApplicationService from '../services/studentGraduationApplication.service';
-import { GraduationApplicationSubmitDto } from '../dtos/studentGraduationApplication.dto';
+import { submitApplication as submitApplicationService } from '../services/studentGraduationApplication.service';
+import { getGraduationApplicationDetails } from '../services/studentGraduationApplication.service';
+import multer from 'multer';
+const upload = multer();
 
 export const submitApplication = async (req: Request, res: Response): Promise<void> => {
   try {
+    const { departmentName } = req.body;                  // bu, GraduationApplicationSubmitDto’nun tek alanı
+    const transcriptBuffer = req.file?.buffer;            // dosya burada
+    if (!transcriptBuffer) {
+      res.status(400).json({ message: 'Transcript file is required' });
+      return;
+    }
     const userId = req.userId!;
-    const applicationData: GraduationApplicationSubmitDto = req.body;
-
-    // Validate required fields for submission
-    if (!applicationData.studentId) {
-      res.status(400).json({ message: 'Student ID is required' });
-      return;
-    }
-
-    if (!applicationData.gpaOverall) {
-      res.status(400).json({ message: 'GPA is required' });
-      return;
-    }
-
-    if (typeof applicationData.totalCredits !== 'number' || applicationData.totalCredits <= 0) {
-      res.status(400).json({ message: 'Total credits is required and must be a positive number' });
-      return;
-    }
-
-    if (!applicationData.departmentId || !applicationData.departmentName) {
-      res.status(400).json({ message: 'Department information is required' });
-      return;
-    }
-
-    const result = await studentGraduationApplicationService.submitApplication(
-      applicationData,
-      userId
+    const application = await submitApplicationService(
+      { departmentName },   // DTO’ya uygun
+      userId,
+      transcriptBuffer       // Buffer’ı ayrı parametre olarak geçiriyoruz
     );
-
-    res.status(201).json({
-      message: 'Graduation application submitted successfully',
-      application: result
-    });
+    res.status(201).json({ message: 'Application submitted successfully', application });
   } catch (error) {
-    if (error instanceof Error) {
-      res.status(400).json({ message: error.message });
-    } else {
-      res.status(500).json({ message: 'Internal server error' });
-    }
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    res.status(500).json({ message: errorMessage });
   }
 };
 
@@ -51,7 +30,7 @@ export const getApplicationDetails = async (req: Request, res: Response): Promis
   try {
     const userId = req.userId!;
 
-    const application = await studentGraduationApplicationService.getApplicationDetails(userId);
+    const application = await getGraduationApplicationDetails(userId);
 
     res.status(200).json(application);
   } catch (error) {

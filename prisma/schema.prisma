@@ -127,14 +127,23 @@ model GraduationApplication {
   feedback        String?
   gpaOverall      Float
   totalCredits    Int
-  departmentId    String
   departmentName  String
+  missingCourses0 String?           // New field
+  missingCourses1 String?           // New field
+  missingCourses2 String?           // New field
   advisorId       String?           @db.Uuid
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt @db.Timestamp(6)
 
   student        Student @relation(fields: [studentModelId], references: [id])
   studentModelId String  @unique @db.Uuid
+}
+
+model CengCurriculum {
+  id           String       @id @default(uuid()) @db.Uuid
+  CourseName   String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now())
 }
 
 enum GraduationStatus {

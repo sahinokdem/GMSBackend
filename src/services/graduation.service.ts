@@ -2,6 +2,7 @@ import { PrismaClient, GraduationStatus, ApplicationStatus } from '@prisma/clien
 import csvParser from 'csv-parser';
 import { Readable } from 'stream';
 import { createObjectCsvWriter } from 'csv-writer';
+import { fetchCurriculumData } from '../services/pythonIntegration.service';
 
 import {
   ExportOptionsDto,
@@ -27,6 +28,11 @@ import path from "path";
 import * as fs from "fs";
 
 const prisma = new PrismaClient();
+
+
+export const fetchCurriculumDataService = async (pdfBuffer: Buffer): Promise<{ curriculumCourses: string[] }> => {
+  return await fetchCurriculumData(pdfBuffer);
+};
 
 // GET /:id/cover-letter - Get cover letter data for auto-fill
 export const getCoverLetterAutoFill = async (entryId: string): Promise<CoverLetterDataDto> => {

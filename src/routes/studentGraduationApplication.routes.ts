@@ -3,6 +3,8 @@ import * as studentGraduationApplicationController from '../controllers/studentG
 import { authMiddleware } from '../middleware/auth.middleware';
 import { authorize } from '../middleware/role.middleware';
 import { Role } from '@prisma/client';
+import multer from 'multer';
+const upload = multer();
 
 const router = Router();
 
@@ -13,16 +15,27 @@ router.use(authorize([Role.STUDENT]));
  * @swagger
  * /api/student/graduation-applications/submit:
  *   post:
- *     summary: Submit graduation application
+ *     summary: Submit graduation application with transcript PDF
  *     tags: [Student - Graduation Applications]
  *     security:
  *       - BearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/GraduationApplicationSubmit'
+ *             type: object
+ *             properties:
+ *               departmentName:
+ *                 type: string
+ *                 description: Name of the department
+ *               transcript:
+ *                 type: string
+ *                 format: binary
+ *                 description: Transcript PDF file
+ *             required:
+ *               - departmentName
+ *               - transcript
  *     responses:
  *       201:
  *         description: Application submitted successfully
@@ -37,12 +50,14 @@ router.use(authorize([Role.STUDENT]));
  *                   $ref: '#/components/schemas/GraduationApplication'
  *       400:
  *         description: Bad request or validation error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Internal server error
  */
-router.post('/submit', studentGraduationApplicationController.submitApplication);
+router.post(
+    '/submit',
+    upload.single('transcript'),
+    studentGraduationApplicationController.submitApplication
+);
 
 /**
  * @swagger
