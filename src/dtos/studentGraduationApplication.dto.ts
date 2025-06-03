@@ -1,9 +1,6 @@
 import { ApplicationStatus } from '@prisma/client';
 
 export interface GraduationApplicationSubmitDto {
-  studentId: string;
-  gpaOverall: number;
-  departmentId: string;
   departmentName: string;
 }
 
@@ -15,12 +12,13 @@ export interface GraduationApplicationResponseDto {
   submissionDate: Date;
   status: ApplicationStatus;
   gpaOverall: number;
+  totalCredits: number;
   departmentName: string;
+  missingCourses: string[]; // New field
 }
 
 export interface GraduationApplicationDetailsDto extends GraduationApplicationResponseDto {
   reviewDate?: Date;
   feedback?: string;
   advisorId?: string;
-  departmentId: string;
 }

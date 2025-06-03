@@ -5,54 +5,54 @@ import {
   GraduationApplicationDetailsDto
 } from '../dtos/studentGraduationApplication.dto';
 import { toGraduationApplicationResponseDto, toGraduationApplicationDetailsDto } from '../mappers/studentGraduationApplication.mapper';
+import { fetchStudentData } from '../services/pythonIntegration.service';
 
 const prisma = new PrismaClient();
 
 export const submitApplication = async (
   applicationData: GraduationApplicationSubmitDto,
-  userId: string
+  userId: string,
+  transcriptBuffer: Buffer
 ): Promise<GraduationApplicationResponseDto> => {
+  if (!userId) throw new Error('Unauthorized');
 
   const student = await prisma.student.findFirst({
     where: { userId },
     include: { user: true }
   });
-  
-  if (!student) {
-    throw new Error('Student profile not found');
-  }
 
-  // Check if student already has an application
-  const existingApplication = await prisma.graduationApplication.findFirst({
-    where: {
-      studentModelId: student.id
-    }
+  if (!student) throw new Error('Student profile not found');
+
+  const { gpaOverall, totalCredits, missingCourses } = await fetchStudentData(transcriptBuffer);
+
+  const existing = await prisma.graduationApplication.findFirst({
+    where: { studentModelId: student.id }
   });
 
-  if (existingApplication) {
-    throw new Error('You already have a submitted graduation application');
-  }
+  if (existing) throw new Error('You already have a submitted graduation application');
 
-  // Create the application
   const application = await prisma.graduationApplication.create({
     data: {
       studentId: student.studentId,
       studentName: student.user.firstName || '',
       studentLastName: student.user.lastName || '',
-      gpaOverall: applicationData.gpaOverall,
-      departmentId: applicationData.departmentId,
+      gpaOverall,
+      totalCredits,
+      missingCourses0: missingCourses[0] || null,
+      missingCourses1: missingCourses[1] || null,
+      missingCourses2: missingCourses[2] || null,
       departmentName: applicationData.departmentName,
       status: ApplicationStatus.PENDING,
-      student: {
-        connect: { id: student.id }
-      }
+      advisorId: student.advisorId,
+      studentModelId: student.id
     }
   });
 
   return toGraduationApplicationResponseDto(application);
 };
 
-export const getApplicationDetails = async (
+
+export const getGraduationApplicationDetails = async (
   userId: string
 ): Promise<GraduationApplicationDetailsDto> => {
   const student = await prisma.student.findFirst({

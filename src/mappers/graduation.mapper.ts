@@ -1,7 +1,11 @@
-import { GraduationEntry, GraduationList } from '@prisma/client';
-import {GraduationEntryDto, GraduationListDto, CoverLetterDataDto, CoverLetterResponseDto} from '../dtos/graduation.dto';
+import { GraduationEntry, GraduationList, GraduationApplication, CoverLetter } from '@prisma/client';
+import {GraduationEntryDto, GraduationListDto, CoverLetterDataDto, CoverLetterResponseDto, ApprovedApplicationDto, CoverLetterDto} from '../dtos/graduation.dto';
 
-export const toGraduationEntryDto = (entry: GraduationEntry): GraduationEntryDto => {
+type GraduationEntryWithCoverLetter = GraduationEntry & {
+  coverLetter?: CoverLetter | null;
+};
+
+export const toGraduationEntryDto = (entry: GraduationEntryWithCoverLetter): GraduationEntryDto => {
   return {
     id: entry.id,
     studentId: entry.studentId,
@@ -13,10 +17,28 @@ export const toGraduationEntryDto = (entry: GraduationEntry): GraduationEntryDto
     creditsEarned: entry.creditsEarned,
     status: entry.status,
     notes: entry.notes || undefined,
+    
+    // Cover letter relation
+    coverLetter: entry.coverLetter ? {
+      id: entry.coverLetter.id,
+      stage: entry.coverLetter.stage,
+      departmentChairSigned: entry.coverLetter.departmentChairSigned,
+      departmentChairSignedBy: entry.coverLetter.departmentChairSignedBy || undefined,
+      departmentChairSignedAt: entry.coverLetter.departmentChairSignedAt || undefined,
+      facultySecretary: entry.coverLetter.facultySecretary,
+      facultySecretarySignedBy: entry.coverLetter.facultySecretarySignedBy || undefined,
+      facultySecretarySignedAt: entry.coverLetter.facultySecretarySignedAt || undefined,
+      studentAffairsSigned: entry.coverLetter.studentAffairsSigned,
+      studentAffairsSignedBy: entry.coverLetter.studentAffairsSignedBy || undefined,
+      studentAffairsSignedAt: entry.coverLetter.studentAffairsSignedAt || undefined,
+      isFullySigned: entry.coverLetter.isFullySigned,
+      completedAt: entry.coverLetter.completedAt || undefined,
+      graduationEntryId: entry.coverLetter.graduationEntryId,
+    } : undefined,
   };
 };
 
-export const toGraduationListDto = (list: GraduationList & { entries: GraduationEntry[] }): GraduationListDto => {
+export const toGraduationListDto = (list: GraduationList & { entries: GraduationEntryWithCoverLetter[] }): GraduationListDto => {
   return {
     id: list.id,
     name: list.name,
@@ -25,7 +47,7 @@ export const toGraduationListDto = (list: GraduationList & { entries: Graduation
   };
 };
 
-export const toCoverLetterDataDto = (entry: GraduationEntry): CoverLetterDataDto => ({
+export const toCoverLetterDataDto = (entry: GraduationEntryWithCoverLetter): CoverLetterDataDto => ({
   studentId: entry.studentId,
   studentName: entry.studentName,
   studentLastName: entry.studentLastName,
@@ -34,10 +56,28 @@ export const toCoverLetterDataDto = (entry: GraduationEntry): CoverLetterDataDto
   department: entry.department,
   creditsEarned: entry.creditsEarned,
   status: entry.status,
-  notes: entry.notes || undefined
+  notes: entry.notes || undefined,
+  
+  // Cover letter data
+  coverLetter: entry.coverLetter ? {
+    id: entry.coverLetter.id,
+    stage: entry.coverLetter.stage,
+    departmentChairSigned: entry.coverLetter.departmentChairSigned,
+    departmentChairSignedBy: entry.coverLetter.departmentChairSignedBy || undefined,
+    departmentChairSignedAt: entry.coverLetter.departmentChairSignedAt || undefined,
+    facultySecretary: entry.coverLetter.facultySecretary,
+    facultySecretarySignedBy: entry.coverLetter.facultySecretarySignedBy || undefined,
+    facultySecretarySignedAt: entry.coverLetter.facultySecretarySignedAt || undefined,
+    studentAffairsSigned: entry.coverLetter.studentAffairsSigned,
+    studentAffairsSignedBy: entry.coverLetter.studentAffairsSignedBy || undefined,
+    studentAffairsSignedAt: entry.coverLetter.studentAffairsSignedAt || undefined,
+    isFullySigned: entry.coverLetter.isFullySigned,
+    completedAt: entry.coverLetter.completedAt || undefined,
+    graduationEntryId: entry.coverLetter.graduationEntryId,
+  } : undefined,
 });
 
-export const toCoverLetterResponseDto = (entry: GraduationEntry, message: string): CoverLetterResponseDto => ({
+export const toCoverLetterResponseDto = (entry: GraduationEntryWithCoverLetter, message: string): CoverLetterResponseDto => ({
   message,
   entry: {
     id: entry.id,
@@ -49,6 +89,39 @@ export const toCoverLetterResponseDto = (entry: GraduationEntry, message: string
     department: entry.department,
     creditsEarned: entry.creditsEarned,
     status: entry.status,
-    notes: entry.notes || undefined
+    notes: entry.notes || undefined,
+    
+    // Cover letter data
+    coverLetter: entry.coverLetter ? {
+      id: entry.coverLetter.id,
+      stage: entry.coverLetter.stage,
+      departmentChairSigned: entry.coverLetter.departmentChairSigned,
+      departmentChairSignedBy: entry.coverLetter.departmentChairSignedBy || undefined,
+      departmentChairSignedAt: entry.coverLetter.departmentChairSignedAt || undefined,
+      facultySecretary: entry.coverLetter.facultySecretary,
+      facultySecretarySignedBy: entry.coverLetter.facultySecretarySignedBy || undefined,
+      facultySecretarySignedAt: entry.coverLetter.facultySecretarySignedAt || undefined,
+      studentAffairsSigned: entry.coverLetter.studentAffairsSigned,
+      studentAffairsSignedBy: entry.coverLetter.studentAffairsSignedBy || undefined,
+      studentAffairsSignedAt: entry.coverLetter.studentAffairsSignedAt || undefined,
+      isFullySigned: entry.coverLetter.isFullySigned,
+      completedAt: entry.coverLetter.completedAt || undefined,
+      graduationEntryId: entry.coverLetter.graduationEntryId,
+    } : undefined,
   }
 });
+
+export const toApprovedApplicationDto = (
+  application: GraduationApplication
+): ApprovedApplicationDto => {
+  return {
+    id: application.id,
+    studentId: application.studentId,
+    studentName: application.studentName,
+    studentLastName: application.studentLastName,
+    submissionDate: application.submissionDate,
+    gpaOverall: application.gpaOverall,
+    totalCredits: application.totalCredits,
+    departmentName: application.departmentName,
+  };
+};

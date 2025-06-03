@@ -9,6 +9,7 @@ export interface GraduationApplicationDto {
   departmentName: string;
   status: ApplicationStatus;
   gpaOverall: number;
+  totalCredits: number;
 }
 
 export interface GraduationApplicationDetailDto extends GraduationApplicationDto {

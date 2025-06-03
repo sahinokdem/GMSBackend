@@ -1,7 +1,60 @@
 import { Request, Response } from 'express';
 import * as graduationService from '../services/graduation.service';
 import * as fs from 'fs';
-import { GenerateCoverLetterDto } from '../dtos/graduation.dto';
+import { GenerateCoverLetterDto, MapToGraduationEntryDto } from '../dtos/graduation.dto';
+
+export const uploadCurriculum = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const fileBuffer = req.file?.buffer;
+
+    if (!fileBuffer) {
+      res.status(400).json({ message: 'Curriculum file is required' });
+      return;
+    }
+
+    // Validate file size (e.g., max 10MB)
+    if (fileBuffer.length > 10 * 1024 * 1024) {
+      res.status(400).json({ message: 'File too large. Maximum size is 10MB.' });
+      return;
+    }
+
+    const { curriculumCourses } = await graduationService.fetchCurriculumDataService(fileBuffer);
+
+    if (!curriculumCourses || curriculumCourses.length === 0) {
+      res.status(400).json({ message: 'No courses found in the curriculum' });
+      return;
+    }
+
+    res.status(200).json({
+      message: 'Curriculum processed successfully',
+      curriculumCourses,
+    });
+
+  } catch (error) {
+    console.error('Upload curriculum error:', error);
+    
+    // More specific error handling
+    let statusCode = 500;
+    let message = 'Internal server error';
+
+    if (error instanceof Error) {
+      if (error.message.includes('timeout')) {
+        statusCode = 408;
+        message = 'Request timeout - PDF processing took too long';
+      } else if (error.message.includes('Failed to start Python process')) {
+        statusCode = 500;
+        message = 'Service temporarily unavailable';
+      } else if (error.message.includes('Invalid response format')) {
+        statusCode = 422;
+        message = 'Unable to process PDF content';
+      } else {
+        message = error.message;
+      }
+    }
+
+    res.status(statusCode).json({ message });
+  }
+};
 
 export const getCoverLetterData = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -280,5 +333,45 @@ export const getGraduationRankings = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error fetching graduation rankings:', error);
     res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const getApprovedApplications = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const result = await graduationService.getApprovedApplications();
+    
+    res.status(200).json(result);
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(400).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  }
+};
+
+export const mapApplicationToGraduationEntry = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { applicationId, graduationListId }: MapToGraduationEntryDto = req.body;
+
+    if (!applicationId) {
+      res.status(400).json({ message: 'Application ID is required' });
+      return;
+    }
+
+    if (!graduationListId) {
+      res.status(400).json({ message: 'Graduation list ID is required' });
+      return;
+    }
+
+    const result = await graduationService.mapApplicationToGraduationEntry(applicationId, graduationListId);
+    
+    res.status(200).json(result);
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(400).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Internal server error' });
+    }
   }
 };

@@ -31,12 +31,13 @@ model User {
 }
 
 model AllowedUser {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  role      Role
-  studentId String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  role         Role
+  studentId    String?  @unique
+  advisorEmail String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now())
 }
 
 model GraduationList {
@@ -60,18 +61,54 @@ model GraduationEntry {
   creditsEarned   Int
   status          GraduationStatus @default(NEW)
   notes           String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
 
   graduationList   GraduationList @relation(fields: [graduationListId], references: [id], onDelete: Cascade)
   graduationListId String         @db.Uuid
+  
+  // Cover letter relation
+  coverLetter      CoverLetter?
+}
+
+model CoverLetter {
+  id                String            @id @default(uuid()) @db.Uuid
+  stage             CoverLetterStage  @default(GENERATED)
+  
+  // Department Chair signing
+  departmentChairSigned    Boolean   @default(false)
+  departmentChairSignedBy  String?   @db.Uuid
+  departmentChairSignedAt  DateTime?
+  
+  // Faculty Secretary signing
+  facultySecretary         Boolean   @default(false)
+  facultySecretarySignedBy String?   @db.Uuid
+  facultySecretarySignedAt DateTime?
+  
+  // Student Affairs signing
+  studentAffairsSigned     Boolean   @default(false)
+  studentAffairsSignedBy   String?   @db.Uuid
+  studentAffairsSignedAt   DateTime?
+  
+  // Overall completion status
+  isFullySigned   Boolean   @default(false)
+  completedAt     DateTime?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relation to graduation entry
+  graduationEntry   GraduationEntry @relation(fields: [graduationEntryId], references: [id], onDelete: Cascade)
+  graduationEntryId String          @unique @db.Uuid
 }
 
 model Student {
   id           String       @id @default(uuid()) @db.Uuid
   studentId    String       @unique
+  advisorId    String?      @db.Uuid
   createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  updatedAt    DateTime     @default(now())
 
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique @db.Uuid
@@ -89,14 +126,27 @@ model GraduationApplication {
   status          ApplicationStatus @default(PENDING)
   feedback        String?
   gpaOverall      Float
-  departmentId    String
+  totalCredits    Int
   departmentName  String
+  departmentId    String            @db.Uuid
+  facultyName     String
+  facultyId       String            @db.Uuid
+  missingCourses0 String?           // New field
+  missingCourses1 String?           // New field
+  missingCourses2 String?           // New field
   advisorId       String?           @db.Uuid
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt @db.Timestamp(6)
 
   student        Student @relation(fields: [studentModelId], references: [id])
   studentModelId String  @unique @db.Uuid
+}
+
+model CengCurriculum {
+  id           String       @id @default(uuid()) @db.Uuid
+  CourseName   String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now())
 }
 
 enum GraduationStatus {
@@ -108,10 +158,21 @@ enum GraduationStatus {
   COMPLETED
 }
 
+enum CoverLetterStage {
+  GENERATED
+  PENDING_DEPARTMENT_CHAIR
+  PENDING_FACULTY_SECRETARY
+  PENDING_STUDENT_AFFAIRS
+  FULLY_SIGNED
+}
+
 enum ApplicationStatus {
   PENDING
-  UNDER_REVIEW
-  APPROVED
+  UNDER_REVIEW_BY_ADVISOR
+  APPROVED_BY_ADVISOR
+  UNDER_REVIEW_BY_DEPSEC
+  APPROVED_BY_DEPSEC
   REJECTED
+  APPROVED
   RETURNED_FOR_REVISION
 }

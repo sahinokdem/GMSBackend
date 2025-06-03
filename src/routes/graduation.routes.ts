@@ -615,4 +615,149 @@ router.post('/:id/cover-letter', graduationController.generateCoverLetter);
  */
 router.get('/graduation-rankings/:id', graduationController.getGraduationRankings);
 
+/**
+ * @swagger
+ * /api/graduation/approved-applications:
+ *   get:
+ *     summary: Get all applications approved by advisor
+ *     description: Retrieves all graduation applications that have been approved by advisors and are ready for department secretary review
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Approved applications retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 applications:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/ApprovedApplication'
+ *                 total:
+ *                   type: number
+ *                   description: Total number of approved applications
+ *       401:
+ *         description: Unauthorized - User not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Forbidden - User not authorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get('/approved-applications', graduationController.getApprovedApplications);
+
+/**
+ * @swagger
+ * /api/graduation/map-application-to-graduation-entry:
+ *   post:
+ *     summary: Map single approved application to graduation entry
+ *     description: Maps a single approved graduation application to a graduation entry in the selected graduation list. Application will be updated to APPROVED status and will no longer appear in approved-applications list.
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/MapApplicationToEntryRequest'
+ *     responses:
+ *       200:
+ *         description: Application successfully mapped to graduation entry
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MapApplicationToEntryResponse'
+ *       400:
+ *         description: Bad request - Invalid input or business logic error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               missingApplicationId:
+ *                 summary: Missing application ID
+ *                 value:
+ *                   message: "Application ID is required"
+ *               missingGraduationListId:
+ *                 summary: Missing graduation list ID
+ *                 value:
+ *                   message: "Graduation list ID is required"
+ *               graduationListNotFound:
+ *                 summary: Graduation list not found
+ *                 value:
+ *                   message: "Graduation list not found"
+ *               applicationNotFound:
+ *                 summary: Application not found
+ *                 value:
+ *                   message: "Approved application not found with the provided ID"
+ *               alreadyMapped:
+ *                 summary: Student already in graduation list
+ *                 value:
+ *                   message: "Student 12345 is already in a graduation list"
+ *       401:
+ *         description: Unauthorized - User not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Forbidden - User not authorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.post('/map-application-to-graduation-entry', graduationController.mapApplicationToGraduationEntry);
+
+
+/**
+ * @swagger
+ * /api/graduation/upload-curriculum:
+ *   post:
+ *     summary: Upload curriculum data
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *             required:
+ *               - file
+ *     responses:
+ *       200:
+ *         description: Curriculum processed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 curriculumCourses:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *       400:
+ *         description: Missing file or invalid data
+ *       500:
+ *         description: Internal server error
+ */
+router.post('/upload-curriculum', upload.single('file'), graduationController.uploadCurriculum);
+
 export default router;

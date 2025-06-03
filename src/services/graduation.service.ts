@@ -1,7 +1,8 @@
-import { PrismaClient, GraduationStatus } from '@prisma/client';
+import { PrismaClient, GraduationStatus, ApplicationStatus } from '@prisma/client';
 import csvParser from 'csv-parser';
 import { Readable } from 'stream';
 import { createObjectCsvWriter } from 'csv-writer';
+import { fetchCurriculumData } from '../services/pythonIntegration.service';
 
 import {
   ExportOptionsDto,
@@ -12,18 +13,32 @@ import {
   ValidationErrorDto,
   UpdateValidationResultDto,
   CoverLetterDataDto,
-  CoverLetterResponseDto
+  CoverLetterResponseDto,
+  ApprovedApplicationsListDto,
+  MapToGraduationEntryResponseDto
 } from '../dtos/graduation.dto';
-import {toGraduationListDto, toGraduationEntryDto, toCoverLetterDataDto, toCoverLetterResponseDto } from '../mappers/graduation.mapper';
+import { 
+  toGraduationListDto, 
+  toGraduationEntryDto, 
+  toCoverLetterDataDto, 
+  toCoverLetterResponseDto,
+  toApprovedApplicationDto
+} from '../mappers/graduation.mapper';
 import path from "path";
 import * as fs from "fs";
 
 const prisma = new PrismaClient();
 
+
+export const fetchCurriculumDataService = async (pdfBuffer: Buffer): Promise<{ curriculumCourses: string[] }> => {
+  return await fetchCurriculumData(pdfBuffer);
+};
+
 // GET /:id/cover-letter - Get cover letter data for auto-fill
 export const getCoverLetterAutoFill = async (entryId: string): Promise<CoverLetterDataDto> => {
   const entry = await prisma.graduationEntry.findUnique({
-    where: { id: entryId }
+    where: { id: entryId },
+    include: { coverLetter: true }
   });
 
   if (!entry) {
@@ -36,7 +51,8 @@ export const getCoverLetterAutoFill = async (entryId: string): Promise<CoverLett
 // POST /:id/cover-letter - Generate cover letter and update status
 export const generateCoverLetter = async (entryId: string, notes: string): Promise<CoverLetterResponseDto> => {
   const entry = await prisma.graduationEntry.findUnique({
-    where: { id: entryId }
+    where: { id: entryId },
+    include: { coverLetter: true }
   });
 
   if (!entry) {
@@ -47,15 +63,61 @@ export const generateCoverLetter = async (entryId: string, notes: string): Promi
     throw new Error('Graduation entry must be APPROVED to generate cover letter');
   }
 
+  // Check if cover letter is already fully signed
+  if (entry.coverLetter?.isFullySigned) {
+    throw new Error('Cover letter has already been fully signed');
+  }
+
+  // Update graduation entry notes and status
   const updatedEntry = await prisma.graduationEntry.update({
     where: { id: entryId },
     data: {
       notes,
-      status: 'COMPLETED'
-    }
+      status: 'COMPLETED',
+    },
+    include: { coverLetter: true }
   });
 
-  return toCoverLetterResponseDto(updatedEntry, 'Cover letter generated and status updated to COMPLETED');
+  // Create or update cover letter record
+  const coverLetterData = {
+    stage: 'PENDING_DEPARTMENT_CHAIR' as const,
+    departmentChairSigned: false,
+    departmentChairSignedBy: null,
+    departmentChairSignedAt: null,
+    facultySecretary: false,
+    facultySecretarySignedBy: null,
+    facultySecretarySignedAt: null,
+    studentAffairsSigned: false,
+    studentAffairsSignedBy: null,
+    studentAffairsSignedAt: null,
+    isFullySigned: false,
+    completedAt: null,
+  };
+
+  let coverLetter;
+  if (entry.coverLetter) {
+    // Update existing cover letter
+    coverLetter = await prisma.coverLetter.update({
+      where: { id: entry.coverLetter.id },
+      data: coverLetterData
+    });
+  } else {
+    // Create new cover letter
+    coverLetter = await prisma.coverLetter.create({
+      data: {
+        ...coverLetterData,
+        graduationEntryId: entryId,
+      }
+    });
+  }
+
+  // Get the updated entry with cover letter
+  const finalEntry = await prisma.graduationEntry.findUnique({
+    where: { id: entryId },
+    include: { coverLetter: true }
+  });
+
+  return toCoverLetterResponseDto(finalEntry!, 'Cover letter generated and sent to Department Chair for signing');
 };
 
 export const validateCsvImport = async (fileBuffer: Buffer): Promise<ImportValidationResultDto> => {
@@ -505,4 +567,94 @@ export const getRankedGraduationEntries = async () => {
     rank: index + 1,
     ...entry,
   }));
+};
+
+export const getApprovedApplications = async (): Promise<ApprovedApplicationsListDto> => {
+  const applications = await prisma.graduationApplication.findMany({
+    where: {
+      status: ApplicationStatus.APPROVED_BY_ADVISOR
+    },
+    orderBy: {
+      submissionDate: 'asc'
+    }
+  });
+
+  return {
+    applications: applications.map(toApprovedApplicationDto),
+    total: applications.length
+  };
+};
+
+export const mapApplicationToGraduationEntry = async (
+  applicationId: string,
+  graduationListId: string
+): Promise<MapToGraduationEntryResponseDto> => {
+  // Verify graduation list exists
+  const graduationList = await prisma.graduationList.findUnique({
+    where: { id: graduationListId }
+  });
+
+  if (!graduationList) {
+    throw new Error('Graduation list not found');
+  }
+
+  // Get application with the provided ID
+  const application = await prisma.graduationApplication.findUnique({
+    where: {
+      id: applicationId,
+      status: ApplicationStatus.APPROVED_BY_ADVISOR
+    }
+  });
+
+  if (!application) {
+    throw new Error('Approved application not found with the provided ID');
+  }
+
+  // Check if application is already mapped to any graduation list
+  const existingEntry = await prisma.graduationEntry.findFirst({
+    where: {
+      studentId: application.studentId
+    }
+  });
+
+  if (existingEntry) {
+    throw new Error(`Student ${application.studentId} is already in a graduation list`);
+  }
+
+  // Validate totalCredits exists
+  if (!application.totalCredits || application.totalCredits <= 0) {
+    throw new Error(`Application ${applicationId} has invalid or missing total credits`);
+  }
+
+  // Create graduation entry
+  const graduationEntry = await prisma.graduationEntry.create({
+    data: {
+      studentId: application.studentId,
+      studentName: application.studentName,
+      studentLastName: application.studentLastName,
+      gpa: application.gpaOverall,
+      graduationDate: new Date(new Date().getFullYear(), 5, 15), // June 15th of current year
+      department: application.departmentName,
+      creditsEarned: application.totalCredits,
+      status: 'UNDER_REVIEW',
+      graduationListId: graduationListId,
+      notes: `Mapped from graduation application ${application.id}`
+    }
+  });
+
+  // Update application status to APPROVED so it won't appear in approved-applications list
+  await prisma.graduationApplication.update({
+    where: {
+      id: applicationId
+    },
+    data: {
+      status: ApplicationStatus.APPROVED
+    }
+  });
+
+  return {
+    message: 'Application successfully mapped to graduation entry',
+    graduationListId: graduationListId,
+    entryId: graduationEntry.id
+  };
 };
