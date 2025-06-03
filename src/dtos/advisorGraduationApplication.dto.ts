@@ -10,6 +10,9 @@ export interface GraduationApplicationDto {
   status: ApplicationStatus;
   gpaOverall: number;
   totalCredits: number;
+  missingCourses0?: string;
+  missingCourses1?: string;
+  missingCourses2?: string;
 }
 
 export interface GraduationApplicationDetailDto extends GraduationApplicationDto {
@@ -31,12 +34,18 @@ export interface ApplicationListResponseDto {
   total: number;
 }
 
-// New DTO for student info updates
 export interface UpdateStudentInfoDto {
   studentName?: string;
   studentLastName?: string;
   gpaOverall?: number;
   departmentName?: string;
+  departmentId?: string;
+  facultyName?: string;
+  facultyId?: string;
+  totalCredits?: number;
+  missingCourses0?: string;
+  missingCourses1?: string;
+  missingCourses2?: string;
   reason: string; // Required to document why the change was made
 }
 

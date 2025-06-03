@@ -15,6 +15,9 @@ export const toGraduationApplicationDto = (application: GraduationApplication): 
     status: application.status,
     gpaOverall: application.gpaOverall,
     totalCredits: application.totalCredits,
+    missingCourses0: application.missingCourses0 || undefined,
+    missingCourses1: application.missingCourses1 || undefined, 
+    missingCourses2: application.missingCourses2 || undefined,
   };
 };
 

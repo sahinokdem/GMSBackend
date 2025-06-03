@@ -10,10 +10,11 @@ import { toGraduationApplicationDto, toGraduationApplicationDetailDto } from '..
 
 const prisma = new PrismaClient();
 
-export const getPendingApplications = async (): Promise<GraduationApplicationDto[]> => {
+export const getPendingApplications = async (advisorId: string): Promise<GraduationApplicationDto[]> => {
   const applications = await prisma.graduationApplication.findMany({
     where: {
       status: ApplicationStatus.PENDING,
+      advisorId: advisorId
     },
     orderBy: {
       submissionDate: 'asc',
@@ -23,13 +24,18 @@ export const getPendingApplications = async (): Promise<GraduationApplicationDto
   return applications.map(toGraduationApplicationDto);
 };
 
-export const getApplicationDetails = async (applicationId: string): Promise<GraduationApplicationDetailDto> => {
+export const getApplicationDetails = async (applicationId: string, advisorId: string): Promise<GraduationApplicationDetailDto> => {
   const application = await prisma.graduationApplication.findUnique({
     where: { id: applicationId },
   });
   
   if (!application) {
     throw new Error('Graduation application not found');
+  }
+  
+  // Check if this application belongs to the advisor
+  if (application.advisorId !== advisorId) {
+    throw new Error('Access denied: You can only view applications for your assigned students');
   }
   
   return toGraduationApplicationDetailDto(application);
@@ -45,6 +51,11 @@ export const reviewApplication = async (reviewData: ApplicationReviewDto): Promi
   
   if (!application) {
     throw new Error('Graduation application not found');
+  }
+  
+  // Add permission check: advisor can only review their own students
+  if (application.advisorId !== advisorId) {
+    throw new Error('Access denied: You can only review applications for your assigned students');
   }
   
   // Update application status and details
@@ -65,9 +76,13 @@ export const reviewApplication = async (reviewData: ApplicationReviewDto): Promi
   return toGraduationApplicationDto(updatedApplication);
 };
 
-export const getApplicationsByStatus = async (status: ApplicationStatus): Promise<GraduationApplicationDto[]> => {
+// Update getApplicationsByStatus to filter by advisorId
+export const getApplicationsByStatus = async (status: ApplicationStatus, advisorId: string): Promise<GraduationApplicationDto[]> => {
   const applications = await prisma.graduationApplication.findMany({
-    where: { status },
+    where: { 
+      status,
+      advisorId: advisorId 
+    },
     orderBy: { submissionDate: 'asc' },
   });
   
@@ -76,7 +91,7 @@ export const getApplicationsByStatus = async (status: ApplicationStatus): Promis
 
 // New methods for student info management
 
-export const searchStudents = async (params: StudentSearchParamsDto): Promise<{
+export const searchStudents = async (params: StudentSearchParamsDto, advisorId: string): Promise<{
   applications: GraduationApplicationDto[],
   total: number,
   page: number,
@@ -86,17 +101,17 @@ export const searchStudents = async (params: StudentSearchParamsDto): Promise<{
   const limit = params.limit || 10;
   const skip = (page - 1) * limit;
   
-  let whereClause: any = {};
+  let whereClause: any = {
+    advisorId: advisorId
+  };
   
   if (params.query) {
-    whereClause = {
-      OR: [
-        { studentId: { contains: params.query, mode: 'insensitive' } },
-        { studentName: { contains: params.query, mode: 'insensitive' } },
-        { studentLastName: { contains: params.query, mode: 'insensitive' } },
-        { departmentName: { contains: params.query, mode: 'insensitive' } }
-      ]
-    };
+    whereClause.OR = [
+      { studentId: { contains: params.query, mode: 'insensitive' } },
+      { studentName: { contains: params.query, mode: 'insensitive' } },
+      { studentLastName: { contains: params.query, mode: 'insensitive' } },
+      { departmentName: { contains: params.query, mode: 'insensitive' } }
+    ];
   }
   
   if (params.departmentId) {
@@ -133,6 +148,11 @@ export const updateStudentInfo = async (
   
   if (!currentApplication) {
     throw new Error('Graduation application not found');
+  }
+  
+  // Add permission check: advisor can only update their own students
+  if (currentApplication.advisorId !== advisorId) {
+    throw new Error('Access denied: You can only update applications for your assigned students');
   }
   
   // Extract reason and other update fields

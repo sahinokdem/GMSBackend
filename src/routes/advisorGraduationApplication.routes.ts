@@ -172,11 +172,13 @@ router.get('/search', graduationApplicationController.searchStudents);
  */
 router.get('/:id', graduationApplicationController.getApplicationDetails);
 
+// ...existing code...
+
 /**
  * @swagger
  * /api/advisor/graduation-applications/{id}/update-info:
  *   patch:
- *     summary: Update student information
+ *     summary: Update student graduation application information
  *     tags: [Advisor - Graduation Applications]
  *     security:
  *       - BearerAuth: []
@@ -205,6 +207,20 @@ router.get('/:id', graduationApplicationController.getApplicationDetails);
  *                 format: float
  *               departmentName:
  *                 type: string
+ *               departmentId:
+ *                 type: string
+ *               facultyName:
+ *                 type: string
+ *               facultyId:
+ *                 type: string
+ *               totalCredits:
+ *                 type: integer
+ *               missingCourses0:
+ *                 type: string
+ *               missingCourses1:
+ *                 type: string
+ *               missingCourses2:
+ *                 type: string
  *               reason:
  *                 type: string
  *                 description: Reason for making the changes
@@ -227,6 +243,7 @@ router.get('/:id', graduationApplicationController.getApplicationDetails);
  *       500:
  *         description: System error or maintenance
  */
+
 router.patch('/:id/update-info', graduationApplicationController.updateStudentInfo);
 
 /**

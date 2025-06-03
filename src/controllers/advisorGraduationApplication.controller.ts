@@ -5,7 +5,8 @@ import { StudentSearchParamsDto, UpdateStudentInfoDto } from '../dtos/advisorGra
 
 export const getPendingApplications = async (req: Request, res: Response): Promise<void> => {
   try {
-    const applications = await graduationApplicationService.getPendingApplications();
+    const advisorId = req.userId!;
+    const applications = await graduationApplicationService.getPendingApplications(advisorId);
     
     res.status(200).json({
       applications,
@@ -22,8 +23,9 @@ export const getPendingApplications = async (req: Request, res: Response): Promi
 
 export const getApplicationDetails = async (req: Request, res: Response): Promise<void> => {
   try {
+    const advisorId = req.userId!;
     const { id } = req.params;
-    const applicationDetails = await graduationApplicationService.getApplicationDetails(id);
+    const applicationDetails = await graduationApplicationService.getApplicationDetails(id, advisorId);
     
     res.status(200).json(applicationDetails);
   } catch (error) {
@@ -72,6 +74,7 @@ export const reviewApplication = async (req: Request, res: Response): Promise<vo
 
 export const getApplicationsByStatus = async (req: Request, res: Response): Promise<void> => {
   try {
+    const advisorId = req.userId!;
     const { status } = req.params;
     
     if (!Object.values(ApplicationStatus).includes(status as ApplicationStatus)) {
@@ -79,7 +82,10 @@ export const getApplicationsByStatus = async (req: Request, res: Response): Prom
       return;
     }
     
-    const applications = await graduationApplicationService.getApplicationsByStatus(status as ApplicationStatus);
+    const applications = await graduationApplicationService.getApplicationsByStatus(
+      status as ApplicationStatus, 
+      advisorId
+    );
     
     res.status(200).json({
       applications,
@@ -98,6 +104,7 @@ export const getApplicationsByStatus = async (req: Request, res: Response): Prom
 
 export const searchStudents = async (req: Request, res: Response): Promise<void> => {
   try {
+    const advisorId = req.userId!;
     const searchParams: StudentSearchParamsDto = {
       query: req.query.query as string | undefined,
       departmentId: req.query.departmentId as string | undefined,
@@ -105,7 +112,7 @@ export const searchStudents = async (req: Request, res: Response): Promise<void>
       limit: req.query.limit ? parseInt(req.query.limit as string) : undefined
     };
     
-    const result = await graduationApplicationService.searchStudents(searchParams);
+    const result = await graduationApplicationService.searchStudents(searchParams, advisorId);
     res.status(200).json(result);
   } catch (error) {
     handleError(res, error);
