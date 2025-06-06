@@ -10,8 +10,8 @@ const router = Router();
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-router.use(authMiddleware);
-router.use(authorize([Role.DEPARTMENT_SECRETARY]));
+//router.use(authMiddleware);
+//router.use(authorize([Role.DEPARTMENT_SECRETARY]));
 
 /**
  * @swagger
