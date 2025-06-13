@@ -127,10 +127,10 @@ model GraduationApplication {
   feedback        String?
   gpaOverall      Float
   totalCredits    Int
-  departmentName  String
-  departmentId    String            @db.Uuid
-  facultyName     String
-  facultyId       String            @db.Uuid
+  departmentName  String?
+  departmentId    String?            @db.Uuid
+  facultyName     String?
+  facultyId       String?            @db.Uuid
   missingCourses0 String?           // New field
   missingCourses1 String?           // New field
   missingCourses2 String?           // New field
