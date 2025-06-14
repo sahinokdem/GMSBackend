@@ -613,7 +613,7 @@ router.post('/:id/cover-letter', graduationController.generateCoverLetter);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.get('/graduation-rankings/:id', graduationController.getGraduationRankings);
+router.get('/graduation-rankings/:departmentId', graduationController.getGraduationRankingsByDepartment);
 
 /**
  * @swagger

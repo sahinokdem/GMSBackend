@@ -114,6 +114,12 @@ export const toCoverLetterResponseDto = (entry: GraduationEntryWithCoverLetter, 
 export const toApprovedApplicationDto = (
   application: GraduationApplication
 ): ApprovedApplicationDto => {
+  const dept: string | null = application.departmentName;
+
+  if (dept === null) {
+    throw new Error("Department cannot be null");
+  }
+
   return {
     id: application.id,
     studentId: application.studentId,
@@ -122,6 +128,6 @@ export const toApprovedApplicationDto = (
     submissionDate: application.submissionDate,
     gpaOverall: application.gpaOverall,
     totalCredits: application.totalCredits,
-    departmentName: application.departmentName,
+    departmentName: dept,
   };
 };

@@ -149,6 +149,40 @@ model CengCurriculum {
   updatedAt    DateTime     @default(now())
 }
 
+model Faculty {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Department {
+  id        String   @id @default(uuid())  
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Relationship {
+  id         Int     @id @default(autoincrement())
+  leftId     String  @db.Uuid
+  rightId    String  @db.Uuid
+  typeId     Int
+
+  type RelationshipType @relation(fields: [typeId], references: [id])
+}
+
+model RelationshipType {
+  id            Int     @id @default(autoincrement())
+  leftType      String
+  rightType     String
+  description   String
+
+  relationships Relationship[]
+}
+
 enum GraduationStatus {
   NEW
   UNDER_REVIEW
