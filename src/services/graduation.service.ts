@@ -3,6 +3,7 @@ import csvParser from 'csv-parser';
 import { Readable } from 'stream';
 import { createObjectCsvWriter } from 'csv-writer';
 import { fetchCurriculumData } from '../services/pythonIntegration.service';
+import { GraduationRankingDto } from '../dtos/graduation.dto';
 
 import {
   ExportOptionsDto,
@@ -548,25 +549,45 @@ export const approveGraduationList = async (
 
   return { success: true };
 };
-export const getRankedGraduationEntries = async () => {
-  const entries = await prisma.graduationEntry.findMany({
-    orderBy: {
-      gpa: 'desc',
+
+export const getRankedGraduationEntriesByDepartment = async (departmentId: string): Promise<GraduationRankingDto[]> => {
+  const relationships = await prisma.relationship.findMany({
+    where: {
+      typeId: 1, 
+      rightId: departmentId,
     },
     select: {
-      studentId: true,
-      studentName: true,
-      studentLastName: true,
-      gpa: true,
-      department: true,
-      graduationDate: true,
+      leftId: true, 
     },
   });
 
-  return entries.map((entry, index) => ({
-    rank: index + 1,
-    ...entry,
-  }));
+  if (relationships.length === 0) {
+    return []; 
+  }
+
+  const graduationEntryIds = relationships.map(rel => rel.leftId);
+
+  const entries = await prisma.graduationEntry.findMany({
+    where: {
+      id: { in: graduationEntryIds }, 
+    },
+    include: {
+      coverLetter: true,
+    },
+    orderBy: {
+      gpa: 'desc',
+    },
+  });
+
+  return entries.map((entry, index) => {
+    const graduationEntryDto = toGraduationEntryDto(entry);
+    
+    return {
+      ...graduationEntryDto,
+      rank: index + 1,
+      departmentId: departmentId,
+    };
+  });
 };
 
 export const getApprovedApplications = async (): Promise<ApprovedApplicationsListDto> => {
@@ -625,6 +646,12 @@ export const mapApplicationToGraduationEntry = async (
   if (!application.totalCredits || application.totalCredits <= 0) {
     throw new Error(`Application ${applicationId} has invalid or missing total credits`);
   }
+  
+  const dept: string | null = application.departmentName;
+
+  if (dept === null) {
+    throw new Error("Department cannot be null");
+  }
 
   // Create graduation entry
   const graduationEntry = await prisma.graduationEntry.create({
@@ -634,7 +661,7 @@ export const mapApplicationToGraduationEntry = async (
       studentLastName: application.studentLastName,
       gpa: application.gpaOverall,
       graduationDate: new Date(new Date().getFullYear(), 5, 15), // June 15th of current year
-      department: application.departmentName,
+      department: dept,
       creditsEarned: application.totalCredits,
       status: 'UNDER_REVIEW',
       graduationListId: graduationListId,
