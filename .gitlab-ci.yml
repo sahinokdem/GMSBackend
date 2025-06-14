@@ -30,11 +30,13 @@ deploy:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - apk add --no-cache gettext
     - chmod 400 $SSH_KEY
-  script:
-    - envsubst < .dev/docker-compose.template.yml > docker-compose.yml
-    - scp -o StrictHostKeyChecking=no -i $SSH_KEY docker-compose.yml $SSH_USER@$MACHINE_IP:/home/$SSH_USER/docker/gms_backend/docker-compose.yml
-    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SSH_USER@$MACHINE_IP "
-        docker login -u $REGISTRY_USER -p $REGISTRY_PASS $CI_REGISTRY && \
-        docker compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml pull && \
-        docker compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml up -d
-      "
+script:
+  - envsubst < .dev/docker-compose.template.yml > docker-compose.yml
+  - scp -o StrictHostKeyChecking=no -i $SSH_KEY docker-compose.yml \
+      $SSH_USER@$MACHINE_IP:/home/$SSH_USER/docker/gms_backend/docker-compose.yml
+  - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SSH_USER@$MACHINE_IP "
+      echo $REGISTRY_PASS | docker login --username $REGISTRY_USER --password-stdin $CI_REGISTRY && \
+      docker compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml pull && \
+      docker compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml up -d
+    "
+
