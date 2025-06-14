@@ -18,6 +18,7 @@ build:
   script:
     - docker build -f Dockerfile --network host --tag $CI_REGISTRY_IMAGE:$CI_IMAGE_TAG .
     - docker tag $CI_REGISTRY_IMAGE:$CI_IMAGE_TAG $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:latest
     - docker push $CI_REGISTRY_IMAGE:$CI_IMAGE_TAG
 
 deploy:
@@ -33,4 +34,7 @@ deploy:
     - envsubst < .dev/docker-compose.template.yml > docker-compose.yml
     - scp -o StrictHostKeyChecking=no -i $SSH_KEY docker-compose.yml $SSH_USER@$MACHINE_IP:/home/$SSH_USER/docker/gms_backend/docker-compose.yml
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SSH_USER@$MACHINE_IP "
-      sudo docker-compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml up -d"
+        docker login -u $REGISTRY_USER -p $REGISTRY_PASS $CI_REGISTRY && \
+        docker compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml pull && \
+        docker compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml up -d
+      "
