@@ -2,14 +2,14 @@
 FROM node:18-alpine
 
 # ---------- Sistem paketleri ----------
+# ek sistem paketleri
 RUN apk add --no-cache \
-    python3 \
-    py3-pip \
-    build-base \
-    musl-dev \
-    freetype-dev \
-    jpeg-dev \
-    zlib-dev
+    python3 py3-pip \
+    build-base musl-dev \
+    freetype-dev jpeg-dev zlib-dev \
+    cmake pkgconf \
+    # hazır wheel kullanmak istersen:
+    py3-pymupdf
 
 # ---------- Çalışma dizini ----------
 WORKDIR /app
