@@ -1,28 +1,20 @@
-FROM node:18-slim
+FROM node:18-alpine
 
-# PEP 668’i sustur – pip sistem geneline yazabilsin
-ENV DEBIAN_FRONTEND=noninteractive \
-    PIP_BREAK_SYSTEM_PACKAGES=1
-
-# ---------- Python + PyMuPDF ----------
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends python3 python3-pip && \
-    pip install --no-cache-dir PyMuPDF==1.24.4 && \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# ---------- Node ----------
 WORKDIR /app
+
 COPY package*.json ./
-RUN npm install
+
+RUN npm ci --omit=dev
+
 RUN npm install -g prisma
 
-# ---------- Kod ----------
 COPY . .
+
 RUN npx prisma generate
 
-# ---------- Entrypoint ----------
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-ENTRYPOINT ["/entrypoint.sh"]
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
 
 EXPOSE 5000
+
+ENTRYPOINT ["/bin/sh", "./entrypoint.sh"]

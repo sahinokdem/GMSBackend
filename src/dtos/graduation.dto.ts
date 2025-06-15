@@ -166,3 +166,16 @@ export interface MapToGraduationEntryResponseDto {
   graduationListId: string;
   entryId: string;
 }
+
+export interface GraduationRankingDto extends GraduationEntryDto {
+  rank: number;
+  departmentId: string;
+}
+
+export interface GraduationRankingsResponseDto {
+  data: GraduationRankingDto[];
+  meta: {
+    total: number;
+    departmentId: string;
+  };
+}
