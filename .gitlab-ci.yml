@@ -19,6 +19,9 @@ build:
     - docker build -f Dockerfile --network host --tag $CI_REGISTRY_IMAGE:$CI_IMAGE_TAG .
     - docker tag $CI_REGISTRY_IMAGE:$CI_IMAGE_TAG $CI_REGISTRY_IMAGE:latest
     - docker push $CI_REGISTRY_IMAGE:$CI_IMAGE_TAG
+    - docker push $CI_REGISTRY_IMAGE:latest
+  only:
+    - main 
 
 deploy:
   stage: deploy
@@ -27,12 +30,15 @@ deploy:
     - docker:24.0.5-dind
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - apk add --no-cache gettext
+    - apk add --no-cache gettext openssh-client
     - chmod 400 $SSH_KEY
   script:
     - envsubst < .dev/docker-compose.template.yml > docker-compose.yml
+    - scp -o StrictHostKeyChecking=no -i $SSH_KEY docker-compose.yml $SSH_USER@$MACHINE_IP:/home/$SSH_USER/docker/gms_backend/docker-compose.yml
     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY $SSH_USER@$MACHINE_IP "
         echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY &&
         sudo docker-compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml pull &&
+        sudo docker-compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml down &&
         sudo docker-compose -f /home/$SSH_USER/docker/gms_backend/docker-compose.yml up -d"
-  
+  only:
+    - main  
