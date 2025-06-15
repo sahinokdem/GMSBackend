@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import * as graduationService from '../services/graduation.service';
 import * as fs from 'fs';
-import { GenerateCoverLetterDto, MapToGraduationEntryDto } from '../dtos/graduation.dto';
+import { GenerateCoverLetterDto, MapToGraduationEntryDto, GraduationRankingsResponseDto} from '../dtos/graduation.dto';
 
 export const uploadCurriculum = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -326,12 +326,28 @@ export const approveGraduationList = async (req: Request, res: Response): Promis
   }
 };
 
-export const getGraduationRankings = async (req: Request, res: Response) => {
+export const getGraduationRankingsByDepartment = async (req: Request, res: Response): Promise<void> => {
   try {
-    const rankings = await graduationService.getRankedGraduationEntries();
-    res.status(200).json({ data: rankings });
+    const departmentId = req.params.departmentId;
+    
+    if (!departmentId) {
+      res.status(400).json({ message: 'departmentId is required' });
+      return;
+    }
+
+    const rankings = await graduationService.getRankedGraduationEntriesByDepartment(departmentId);
+    
+    const response: GraduationRankingsResponseDto = {
+      data: rankings,
+      meta: {
+        total: rankings.length,
+        departmentId: departmentId
+      }
+    };
+    
+    res.status(200).json(response);
   } catch (error) {
-    console.error('Error fetching graduation rankings:', error);
+    console.error('Error fetching rankings:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
