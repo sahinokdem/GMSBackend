@@ -131,4 +131,88 @@ router.post('/cover-letters/:id/sign',
   facultySecretaryController.signCoverLetter
 );
 
+/**
+ * @swagger
+ * /api/faculty-secretary/graduation-rankings/{facultyId}:
+ *   get:
+ *     summary: Get graduation rankings by faculty
+ *     description: Retrieve all graduation entries for a specific faculty ranked by GPA in descending order
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: facultyId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Faculty ID to filter graduation rankings
+ *     responses:
+ *       200:
+ *         description: Faculty graduation rankings retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   rank:
+ *                     type: number
+ *                     description: Student's rank based on GPA within the faculty
+ *                   studentId:
+ *                     type: string
+ *                     description: Student ID
+ *                   studentName:
+ *                     type: string
+ *                     description: Student's first name
+ *                   studentLastName:
+ *                     type: string
+ *                     description: Student's last name
+ *                   gpa:
+ *                     type: number
+ *                     minimum: 0
+ *                     maximum: 4
+ *                     description: Student's GPA
+ *                   department:
+ *                     type: string
+ *                     description: Student's department
+ *                   facultyId:
+ *                     type: string
+ *                     description: Faculty ID
+ *                   facultyName:
+ *                     type: string
+ *                     description: Faculty name
+ *                   graduationDate:
+ *                     type: string
+ *                     format: date-time
+ *                     description: Student's graduation date
+ *       400:
+ *         description: Bad request - Invalid faculty ID format
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Unauthorized access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Insufficient permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Faculty not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get('/graduation-rankings/:facultyId', facultySecretaryController.getGraduationRankingsByFaculty);
+
 export default router;

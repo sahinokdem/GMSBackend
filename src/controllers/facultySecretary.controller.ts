@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import * as facultySecretaryService from '../services/facultySecretary.service';
+import { GraduationRankingsResponseDto } from '../dtos/facultySecretary.dto';
 
 /**
  * GET /api/faculty-secretary/cover-letters
@@ -108,5 +109,38 @@ export const signCoverLetter = async (req: Request, res: Response): Promise<void
         details: 'Unknown error occurred' 
       });
     }
+  }
+};
+
+export const getGraduationRankingsByFaculty = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const facultyId = req.params.facultyId;
+    
+    if (!facultyId) {
+      res.status(400).json({ message: 'facultyId is required' });
+      return;
+    }
+
+    // Add UUID validation
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(facultyId)) {
+      res.status(400).json({ message: 'Invalid facultyId format' });
+      return;
+    }
+    
+    const rankings = await facultySecretaryService.getRankedGraduationEntriesByFaculty(facultyId);
+    
+    const response: GraduationRankingsResponseDto = {
+      data: rankings,
+      meta: {
+        total: rankings.length,
+        facultyId: facultyId
+      }
+    };
+    
+    res.status(200).json(response);
+  } catch (error) {
+    console.error('Error fetching faculty rankings:', error);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };

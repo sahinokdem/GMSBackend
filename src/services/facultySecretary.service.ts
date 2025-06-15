@@ -1,6 +1,8 @@
 import { PrismaClient, GraduationStatus, CoverLetterStage } from '@prisma/client';
 import { FacultyCoverLetterDto, CoverLetterListDto, SignCoverLetterResponseDto } from '../dtos/facultySecretary.dto';
 import { toFacultyCoverLetterDto, toSignCoverLetterResponseDto } from '../mappers/facultySecretary.mapper';
+import { GraduationRankingDto } from '../dtos/facultySecretary.dto';
+import { toGraduationEntryDto } from '../mappers/graduation.mapper';
 
 const prisma = new PrismaClient();
 
@@ -125,4 +127,60 @@ export const signCoverLetter = async (entryId: string, facultySecretaryId: strin
   });
 
   return toSignCoverLetterResponseDto(updatedEntry!, 'Cover letter signed successfully and forwarded to Student Affairs');
+};
+
+export const getRankedGraduationEntriesByFaculty = async (facultyId: string): Promise<GraduationRankingDto[]> => {
+  const departmentRelationships = await prisma.relationship.findMany({
+    where: {
+      typeId: 2,
+      rightId: facultyId,
+    },
+    select: {
+      leftId: true,
+    },
+  });
+
+  if (departmentRelationships.length === 0) {
+    return []; 
+  }
+
+  const departmentIds = departmentRelationships.map(rel => rel.leftId);
+
+  const graduationEntryRelationships = await prisma.relationship.findMany({
+    where: {
+      typeId: 1, 
+      rightId: { in: departmentIds },
+    },
+    select: {
+      leftId: true, 
+    },
+  });
+
+  if (graduationEntryRelationships.length === 0) {
+    return [];
+  }
+
+  const graduationEntryIds = graduationEntryRelationships.map(rel => rel.leftId);
+
+  const entries = await prisma.graduationEntry.findMany({
+    where: {
+      id: { in: graduationEntryIds }, 
+    },
+    include: {
+      coverLetter: true,
+    },
+    orderBy: {
+      gpa: 'desc',
+    },
+  });
+
+  return entries.map((entry, index) => {
+    const graduationEntryDto = toGraduationEntryDto(entry);
+    
+    return {
+      ...graduationEntryDto,
+      rank: index + 1,
+      facultyId: facultyId, 
+    };
+  });
 };
