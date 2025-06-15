@@ -12,37 +12,43 @@ variables:
 build:
   stage: build
   image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
+  services: [docker:24.0.5-dind]
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
     - docker build -f Dockerfile --network host -t "$CI_REGISTRY_IMAGE:$CI_IMAGE_TAG" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_IMAGE_TAG"
+    # Eğer production'da latest kullanacaksan uncomment et
+    # - docker tag  "$CI_REGISTRY_IMAGE:$CI_IMAGE_TAG" "$CI_REGISTRY_IMAGE:latest"
+    # - docker push "$CI_REGISTRY_IMAGE:latest"
 
 # ---------- DEPLOY ----------
 deploy:
   stage: deploy
   image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
+  services: [docker:24.0.5-dind]
   before_script:
+    # CI tarafında registry login (opsiyonel ama dursun)
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - apk add --no-cache gettext
+    # $SSH_KEY bir dosya olduğu için tek yapman gereken chmod
     - chmod 400 "$SSH_KEY"
   script:
-    # 1) compose dosyasını tag ile doldur
+    # 1) compose şablonunu tag ile doldur
     - envsubst < .dev/docker-compose.template.yml > docker-compose.yml
 
-    # 2) sunucuya kopyala
+    # 2) dosyayı sunucuya kopyala (dizin yoksa mkdir)
+    - ssh -o StrictHostKeyChecking=no -i "$SSH_KEY" "$SSH_USER@$MACHINE_IP" \
+        "mkdir -p /home/$SSH_USER/docker/gms_backend"
     - scp -o StrictHostKeyChecking=no -i "$SSH_KEY" \
         docker-compose.yml \
         "$SSH_USER@$MACHINE_IP:/home/$SSH_USER/docker/gms_backend/docker-compose.yml"
 
-    # 3) uzak makinede login + pull + recreate
+    # 3) sunucuda: registry login → pull → up --force-recreate
     - |
       ssh -o StrictHostKeyChecking=no -i "$SSH_KEY" "$SSH_USER@$MACHINE_IP" '
-        echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin '"$CI_REGISTRY"' &&
+        echo "$CI_REGISTRY_PASSWORD" |
+          docker login -u "$CI_REGISTRY_USER" --password-stdin '"$CI_REGISTRY"' &&
         docker compose -f /home/'"$SSH_USER"'/docker/gms_backend/docker-compose.yml pull --quiet &&
         docker compose -f /home/'"$SSH_USER"'/docker/gms_backend/docker-compose.yml up -d --force-recreate
       '
