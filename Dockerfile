@@ -16,7 +16,7 @@ WORKDIR /app
 
 # ---------- Node bağımlılıkları ----------
 COPY package*.json ./
-RUN npm ci --omit=dev        # ihtiyacın varsa npm ci yerine npm install
+RUN npm install        # ihtiyacın varsa npm ci yerine npm install
 RUN npm install -g prisma
 
 # ---------- Kod ----------
