@@ -1,6 +1,7 @@
 import { PrismaClient, GraduationStatus, CoverLetterStage } from '@prisma/client';
-import { StudentAffairsCoverLetterDto, StudentAffairsCoverLetterListDto, StudentAffairsSignCoverLetterResponseDto } from '../dtos/studentAffairs.dto';
+import { StudentAffairsCoverLetterDto, StudentAffairsCoverLetterListDto, StudentAffairsSignCoverLetterResponseDto, GraduationRankingDto} from '../dtos/studentAffairs.dto';
 import { toStudentAffairsCoverLetterDto, toStudentAffairsSignCoverLetterResponseDto } from '../mappers/studentAffairs.mapper';
+import { toGraduationEntryDto } from '../mappers/graduation.mapper';
 
 const prisma = new PrismaClient();
 
@@ -136,4 +137,24 @@ export const signCoverLetter = async (entryId: string, studentAffairsId: string)
   });
 
   return toStudentAffairsSignCoverLetterResponseDto(updatedEntry!, 'Cover letter signed successfully - fully completed');
+};
+
+export const getAllRankedGraduationEntries = async (): Promise<GraduationRankingDto[]> => {
+  const entries = await prisma.graduationEntry.findMany({
+    include: {
+      coverLetter: true,
+    },
+    orderBy: {
+      gpa: 'desc',
+    },
+  });
+
+  return entries.map((entry, index) => {
+    const graduationEntryDto = toGraduationEntryDto(entry);
+    
+    return {
+      ...graduationEntryDto,
+      rank: index + 1,
+    };
+  });
 };

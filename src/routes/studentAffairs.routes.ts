@@ -166,4 +166,77 @@ router.post('/cover-letters/:id/sign',
   studentAffairsController.signCoverLetter
 );
 
+/**
+ * @swagger
+ * /api/student-affairs/graduation-rankings:
+ *   get:
+ *     summary: Get all graduation rankings
+ *     description: Retrieve all graduation entries ranked by GPA in descending order
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: All graduation rankings retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       rank:
+ *                         type: number
+ *                         description: Student's rank based on GPA
+ *                       studentId:
+ *                         type: string
+ *                         description: Student ID
+ *                       studentName:
+ *                         type: string
+ *                         description: Student's first name
+ *                       studentLastName:
+ *                         type: string
+ *                         description: Student's last name
+ *                       gpa:
+ *                         type: number
+ *                         minimum: 0
+ *                         maximum: 4
+ *                         description: Student's GPA
+ *                       department:
+ *                         type: string
+ *                         description: Student's department
+ *                       graduationDate:
+ *                         type: string
+ *                         format: date-time
+ *                         description: Student's graduation date
+ *                 meta:
+ *                   type: object
+ *                   properties:
+ *                     total:
+ *                       type: number
+ *                       description: Total number of students
+ *       401:
+ *         description: Unauthorized access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Insufficient permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get('/graduation-rankings', studentAffairsController.getAllGraduationRankings);
+
 export default router;

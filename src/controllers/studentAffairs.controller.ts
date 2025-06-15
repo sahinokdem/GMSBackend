@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import * as studentAffairsService from '../services/studentAffairs.service';
+import { GraduationRankingsResponseDto } from '../dtos/studentAffairs.dto'
 
 /**
  * GET /api/student-affairs/cover-letters
@@ -84,5 +85,23 @@ export const signCoverLetter = async (req: Request, res: Response): Promise<void
         details: 'Unknown error occurred' 
       });
     }
+  }
+};
+
+export const getAllGraduationRankings = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const rankings = await studentAffairsService.getAllRankedGraduationEntries();
+    
+    const response: GraduationRankingsResponseDto = {
+      data: rankings,
+      meta: {
+        total: rankings.length,
+      }
+    };
+    
+    res.status(200).json(response);
+  } catch (error) {
+    console.error('Error fetching all graduation rankings:', error);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };

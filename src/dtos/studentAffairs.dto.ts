@@ -1,4 +1,5 @@
 import { CoverLetterStage } from '@prisma/client';
+import { GraduationEntryDto } from './graduation.dto';
 
 export interface StudentAffairsCoverLetterDto {
   id: string;
@@ -31,4 +32,15 @@ export interface StudentAffairsCoverLetterListDto {
 export interface StudentAffairsSignCoverLetterResponseDto {
   message: string;
   entry: StudentAffairsCoverLetterDto;
+}
+
+export interface GraduationRankingDto extends GraduationEntryDto {
+  rank: number;
+}
+
+export interface GraduationRankingsResponseDto {
+  data: GraduationRankingDto[];
+  meta: {
+    total: number;
+  };
 }
