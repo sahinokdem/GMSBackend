@@ -10,20 +10,21 @@ import { toGraduationApplicationDto, toGraduationApplicationDetailDto } from '..
 
 const prisma = new PrismaClient();
 
-export const getPendingApplications = async (advisorId: string): Promise<GraduationApplicationDto[]> => {
+export const getAllApplications = async (advisorId: string): Promise<GraduationApplicationDto[]> => {
   const applications = await prisma.graduationApplication.findMany({
     where: {
-      status: ApplicationStatus.PENDING,
+      status: {
+        in: [ApplicationStatus.PENDING, ApplicationStatus.APPROVED, ApplicationStatus.REJECTED, ApplicationStatus.UNDER_REVIEW_BY_ADVISOR, ApplicationStatus.RETURNED_FOR_REVISION]
+      },
       advisorId: advisorId
     },
     orderBy: {
-      submissionDate: 'asc',
+      submissionDate: 'desc',
     },
   });
   
   return applications.map(toGraduationApplicationDto);
 };
-
 export const getApplicationDetails = async (applicationId: string, advisorId: string): Promise<GraduationApplicationDetailDto> => {
   const application = await prisma.graduationApplication.findUnique({
     where: { id: applicationId },

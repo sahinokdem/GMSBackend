@@ -21,6 +21,20 @@ export const getPendingApplications = async (req: Request, res: Response): Promi
   }
 };
 
+export const getAllApplications = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const advisorId = req.userId!;
+    const applications = await graduationApplicationService.getAllApplications(advisorId);
+    
+    res.status(200).json({
+      applications,
+      total: applications.length
+    });
+  } catch (error) {
+    handleError(res, error);
+  }
+};
+
 export const getApplicationDetails = async (req: Request, res: Response): Promise<void> => {
   try {
     const advisorId = req.userId!;
