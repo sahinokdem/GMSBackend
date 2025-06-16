@@ -25,11 +25,8 @@ export const submitApplication = async (
 
   const { gpaOverall, totalCredits, missingCourses } = await fetchStudentData(transcriptBuffer);
 
-  const existing = await prisma.graduationApplication.findFirst({
-    where: { studentModelId: student.id }
-  });
+ 
 
-  if (existing) throw new Error('You already have a submitted graduation application');
 
   const application = await prisma.graduationApplication.create({
     data: {
