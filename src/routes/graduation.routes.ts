@@ -104,6 +104,45 @@ router.get('/', graduationController.getAllGraduationLists);
 
 /**
  * @swagger
+ * /api/graduation/approved-applications:
+ *   get:
+ *     summary: Get all applications approved by advisor
+ *     description: Retrieves all graduation applications that have been approved by advisors and are ready for department secretary review
+ *     tags: [Graduation Lists]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Approved applications retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 applications:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/ApprovedApplication'
+ *                 total:
+ *                   type: number
+ *                   description: Total number of approved applications
+ *       401:
+ *         description: Unauthorized - User not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Forbidden - User not authorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get('/approved-applications', graduationController.getApprovedApplications);
+
+/**
+ * @swagger
  * /api/graduation/{id}:
  *   get:
  *     summary: Get graduation list by ID
@@ -615,44 +654,7 @@ router.post('/:id/cover-letter', graduationController.generateCoverLetter);
  */
 router.get('/graduation-rankings/:departmentId', graduationController.getGraduationRankingsByDepartment);
 
-/**
- * @swagger
- * /api/graduation/approved-applications:
- *   get:
- *     summary: Get all applications approved by advisor
- *     description: Retrieves all graduation applications that have been approved by advisors and are ready for department secretary review
- *     tags: [Graduation Lists]
- *     security:
- *       - BearerAuth: []
- *     responses:
- *       200:
- *         description: Approved applications retrieved successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 applications:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/ApprovedApplication'
- *                 total:
- *                   type: number
- *                   description: Total number of approved applications
- *       401:
- *         description: Unauthorized - User not authenticated
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       403:
- *         description: Forbidden - User not authorized
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- */
-router.get('/approved-applications', graduationController.getApprovedApplications);
+
 
 /**
  * @swagger
